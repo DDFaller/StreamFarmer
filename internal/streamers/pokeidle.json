@@ -1,0 +1,194 @@
+{
+  "source": "https://pokeidle.io/app",
+  "fetched_at": "2026-11-22T15:00:22+00:00",
+  "platforms": {
+    "kick": [
+      {
+        "login": "axt",
+        "name": "AxT"
+      },
+      {
+        "login": "biscoitao",
+        "name": "Biscoitao"
+      },
+      {
+        "login": "clovaobengalalol",
+        "name": "clovaobengalalol"
+      },
+      {
+        "login": "cogu",
+        "name": "cogu"
+      },
+      {
+        "login": "daniels",
+        "name": "daniels"
+      },
+      {
+        "login": "denissnider",
+        "name": "DenisSnider"
+      },
+      {
+        "login": "dersin2k",
+        "name": "dersin2k"
+      },
+      {
+        "login": "faturetosl",
+        "name": "FaturetoSL"
+      },
+      {
+        "login": "fnblol",
+        "name": "fNblol"
+      },
+      {
+        "login": "guaxilol1",
+        "name": "Guaxilol1"
+      },
+      {
+        "login": "kennzy",
+        "name": "Kennzy"
+      },
+      {
+        "login": "luccatv",
+        "name": "LuccaTV"
+      },
+      {
+        "login": "matta",
+        "name": "matta"
+      },
+      {
+        "login": "mecmeno",
+        "name": "mecmeno"
+      },
+      {
+        "login": "ookina8",
+        "name": "ookina8"
+      },
+      {
+        "login": "patopapao2",
+        "name": "PatoPapao2"
+      },
+      {
+        "login": "revolta",
+        "name": "Revolta"
+      },
+      {
+        "login": "rodil",
+        "name": "Rodil"
+      },
+      {
+        "login": "surskity",
+        "name": "surskity"
+      },
+      {
+        "login": "techzz",
+        "name": "techzz"
+      },
+      {
+        "login": "tftoddy",
+        "name": "tftoddy"
+      },
+      {
+        "login": "yetz",
+        "name": "yetz"
+      },
+      {
+        "login": "yoda",
+        "name": "YoDa"
+      },
+      {
+        "login": "yulla",
+        "name": "Yulla"
+      }
+    ],
+    "twitch": [
+      {
+        "login": "axtlol",
+        "name": "aXtLOL"
+      },
+      {
+        "login": "biscoitao",
+        "name": "Biscoitao"
+      },
+      {
+        "login": "clovaobengala",
+        "name": "ClovaoBengala"
+      },
+      {
+        "login": "cogu",
+        "name": "cogu"
+      },
+      {
+        "login": "daniels",
+        "name": "Daniels"
+      },
+      {
+        "login": "denissnidertv",
+        "name": "DenisSniderTV"
+      },
+      {
+        "login": "dersin2k",
+        "name": "dersin2k"
+      },
+      {
+        "login": "faturetosl",
+        "name": "FaturetoSL"
+      },
+      {
+        "login": "fnblol9",
+        "name": "fnblol9"
+      },
+      {
+        "login": "guaxilol1",
+        "name": "Guaxilol1"
+      },
+      {
+        "login": "kennzy",
+        "name": "Kennzy"
+      },
+      {
+        "login": "luccatv",
+        "name": "LuccaTV"
+      },
+      {
+        "login": "matta",
+        "name": "matta"
+      },
+      {
+        "login": "mecmeno",
+        "name": "mecmeno"
+      },
+      {
+        "login": "ookina",
+        "name": "ookina"
+      },
+      {
+        "login": "patopapao",
+        "name": "PatoPapao"
+      },
+      {
+        "login": "revolta",
+        "name": "revolta"
+      },
+      {
+        "login": "rodil",
+        "name": "Rodil"
+      },
+      {
+        "login": "surskity11",
+        "name": "Surskity11"
+      },
+      {
+        "login": "techzz",
+        "name": "Techzz"
+      },
+      {
+        "login": "tftoddy",
+        "name": "TFToddy"
+      },
+      {
+        "login": "yetz",
+        "name": "yeTz"
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+bin/
+/streampoint.farmer
+/streampoint.farmer.exe
+config.json
+config/config.json
+*.log
+debug.log
+.DS_Store
+
+installer/windows/*.exe
+
+# `make installer-windows` output. makensis resolves File/OutFile against its
+# own working directory (the repo root, since make runs there), not against
+# the .nsi — so both the app exe and the setup exe land here, not in
+# installer/windows/.
+/streampoint.farmer-windows.exe
+/streampoint.farmer-setup-*.exe
+
+# Local multi-account state
+/profiles/
+
+/native/kick-worker/target/
+
+__pycache__/

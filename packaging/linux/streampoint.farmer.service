@@ -1,0 +1,12 @@
+[Unit]
+Description=streampoint.farmer — Twitch and Kick
+After=network-online.target
+
+[Service]
+Type=exec
+ExecStart=%h/.local/bin/streampoint.farmer --headless
+WorkingDirectory=%h
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=120
+KillMode=mixed

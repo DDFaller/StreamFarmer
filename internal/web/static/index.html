@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>streampoint.farmer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        [hidden] { display:none !important; }
+        #profile-credential {max-width:100%;box-sizing:border-box;}
+
+        :root {
+            --bg:           #0A0A0B;
+            --bg-elev:      #131316;
+            --bg-hover:     #1C1C21;
+            --rule:         #2A2A2E;
+            --rule-soft:    #1F1F22;
+            --text:         #FAFAFA;
+            --text-muted:   #B4B4BA;
+            --text-dim:     #828289;
+            --accent:       #D7FF00;
+            --accent-glow:  rgba(215, 255, 0, 0.18);
+            --accent-soft:  rgba(215, 255, 0, 0.08);
+            --live:         #4ADE80;
+            --warn:         #FF8A4C;
+            --danger:       #FF5E5B;
+            --font-mono:    'Geist Mono', 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+            --pad-sm: 8px; --pad-md: 16px; --pad-lg: 24px; --pad-xl: 40px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            line-height: 1.55;
+            font-weight: 500;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: geometricPrecision;
+            min-height: 100vh;
+        }
+        body {
+            background-image: radial-gradient(circle, rgba(255,255,255,0.012) 1px, transparent 1px);
+            background-size: 28px 28px;
+            background-attachment: fixed;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse 70% 35% at 50% 0%, rgba(215, 255, 0, 0.025), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        ::selection { background: var(--accent); color: var(--bg); }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--rule); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+        .canvas {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: var(--pad-xl) var(--pad-lg);
+            position: relative;
+            z-index: 1;
+            opacity: 0;
+            animation: page-in 600ms cubic-bezier(.16,.84,.36,1) forwards;
+        }
+        @keyframes page-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .masthead {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            margin-bottom: 8px;
+        }
+        .brand {
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .brand .dot { color: var(--accent); }
+        .meta { font-size: 12px; color: var(--text-muted); letter-spacing: 0.03em; }
+        .meta .sep { color: var(--rule); margin: 0 8px; }
+        .meta strong { color: var(--text); font-weight: 500; }
+
+        .update-banner {
+            display: none;
+            margin: 12px 0;
+            padding: 10px 14px;
+            border: 1px solid var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .update-banner.show { display: block; }
+        .update-banner a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; margin-left: 6px; }
+
+        .status-line {
+            flex-wrap:wrap;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--rule);
+        }
+        .status-line strong { color: var(--text); font-weight: 500; }
+        .status-line .pulse {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 10px;
+        }
+        .pulse-dot {
+            width: 7px; height: 7px;
+            background: var(--live);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--live);
+            animation: pulse 1.6s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,100% { opacity: 0.4; transform: scale(1); }
+            50%     { opacity: 1;   transform: scale(1.15); }
+        }
+
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            position: relative;
+            border-bottom: 1px solid var(--rule);
+            padding-top: 24px;
+            margin-bottom: 32px;
+        }
+        .tab {
+            background: none;
+            border: none;
+            padding: 14px 20px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 200ms;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+        .tab:hover { color: var(--text); }
+        .tab.active { color: var(--text); font-weight: 500; }
+        .tab .tab-num { font-size: 10px; font-weight: 800; color: var(--accent); opacity: 0.7; }
+        .tab.active .tab-num { opacity: 1; }
+        .tab-indicator {
+            position: absolute;
+            bottom: -1px; left: 0;
+            height: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+            transition: transform 320ms cubic-bezier(.16,.84,.36,1),
+                        width 320ms cubic-bezier(.16,.84,.36,1);
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; animation: panel-in 360ms cubic-bezier(.16,.84,.36,1); }
+        @keyframes panel-in {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel { margin-bottom: 32px; }
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--rule);
+            margin-bottom: 16px;
+        }
+        .panel-title {
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .panel-title .dim { color: var(--text-muted); font-weight: 400; margin-left: 12px; }
+        .panel-actions { display: flex; gap: 8px; }
+
+        .btn {
+            background: transparent;
+            border: 1px solid var(--rule);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 7px 14px;
+            cursor: pointer;
+            transition: all 180ms;
+        }
+        .btn:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-accent { border-color: var(--accent); color: var(--accent); }
+        .btn-accent:hover { background: var(--accent); color: var(--bg); }
+        .btn-icon { padding: 5px 9px; font-size: 11px; line-height: 1; }
+        .btn-danger:hover { border-color: var(--danger); color: var(--danger); }
+
+        .table-wrap { overflow-x: auto; margin: 0 -2px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        thead th {
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            padding: 10px 14px 10px 0;
+            border-bottom: 1px solid var(--rule);
+        }
+        thead th.r { text-align: right; }
+        tbody td {
+            padding: 12px 14px 12px 0;
+            border-bottom: 1px solid var(--rule-soft);
+            vertical-align: middle;
+        }
+        tbody td.r { text-align: right; }
+        tbody tr { transition: background 140ms; }
+        tbody tr:hover { background: var(--accent-soft); }
+        tbody tr:hover .row-actions { opacity: 1; }
+        .row-actions {
+            opacity: 0;
+            transition: opacity 140ms;
+            display: flex;
+            gap: 4px;
+            justify-content: flex-end;
+        }
+
+        .pri-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            min-width: 24px;
+        }
+        .pri-tag.p0 { color: var(--accent); }
+        .pri-tag.p1 { color: var(--text); }
+        .pri-tag.p2 { color: var(--text-muted); }
+
+        .ch-name { font-weight: 500; color: var(--text); }
+        .ch-name.offline { color: var(--text-muted); font-weight: 400; }
+        /* Channel-name links open the streamer's Twitch page in a new
+           tab. Keep the parent .ch-name color (no default browser
+           blue/purple) and add a chartreuse underline on hover so the
+           interaction discoverability is there but the table stays
+           visually quiet. */
+        .ch-name a { color: inherit; text-decoration: none; }
+        .ch-name a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+        .active-drop-meta .ch a { color: inherit; text-decoration: none; }
+        .active-drop-meta .ch a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+        .status-cell { display: flex; align-items: center; gap: 8px; }
+        .status-dot {
+            display: inline-block;
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .status-dot.live     { background: var(--live);   box-shadow: 0 0 6px var(--live); }
+        .status-dot.watching { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+        .status-dot.offline  { background: transparent; border: 1px solid var(--text-dim); }
+        .status-text { font-size: 11px; color: var(--text-muted); letter-spacing: 0.06em; font-weight: 600; }
+
+        .game-cell {
+            color: var(--text-muted);
+            font-size: 13px;
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .game-cell.has-drop { color: var(--accent); }
+
+        /* Watch-streak cell. Only the two states worth acting on get a
+           colour — hunting (in progress) and claimed (done) — so a table
+           full of idle channels stays quiet. */
+        .streak {
+            display: inline-flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 76px;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+        }
+        .streak .streak-text { color: var(--text-dim); white-space: nowrap; }
+        .streak.hunting .streak-text { color: var(--accent); }
+        .streak.claimed .streak-text { color: var(--live); }
+        /* The rail is drawn only while hunting, where it actually moves. */
+        .streak-rail { height: 2px; background: var(--rule); overflow: hidden; }
+        .streak-rail > i { display: block; height: 100%; background: var(--accent); }
+
+        .num { font-variant-numeric: tabular-nums; color: var(--text); }
+        .num.pos { color: var(--live); }
+        .num.muted { color: var(--text-dim); }
+
+        .active-drop {
+            border: 1px solid var(--accent);
+            background: linear-gradient(90deg, var(--accent-soft), transparent 30%);
+            padding: 18px 20px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+        .active-drop::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 0% 50%, var(--accent-glow), transparent 50%);
+            pointer-events: none;
+        }
+        .active-drop-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+            position: relative;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .active-drop-title { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+        .active-drop-title .arrow { color: var(--accent); margin: 0 8px; }
+        .active-drop-title .game { color: var(--text-muted); font-weight: 400; }
+        .active-drop-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .active-drop-meta .ch {
+            color: var(--accent);
+            font-weight: 500;
+            text-transform: none;
+            letter-spacing: 0.02em;
+        }
+        .progress-bar { position: relative; height: 6px; background: var(--rule); overflow: hidden; }
+        .progress-fill {
+            position: absolute;
+            top: 0; left: 0; bottom: 0;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+            transition: width 600ms cubic-bezier(.16,.84,.36,1);
+        }
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .progress-text strong { color: var(--accent); font-weight: 700; }
+        .active-drop-empty {
+            padding: 32px 20px;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 12px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            border: 1px dashed var(--rule);
+            margin-bottom: 32px;
+        }
+
+        .log-list {
+            max-height: 320px;
+            overflow-y: auto;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+        .log-entry { display: flex; gap: 14px; padding: 4px 0; }
+        .log-time { color: var(--text-dim); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+        .log-msg { color: var(--text); white-space: pre-wrap; word-break: break-word; }
+        .log-msg.points { color: var(--live); }
+        .log-msg.claim  { color: var(--accent); }
+        .log-msg.error  { color: var(--danger); }
+        .log-msg.warn   { color: var(--warn); }
+
+        .stats-bar {
+            display: flex;
+            gap: 32px;
+            padding: 18px 0;
+            border-top: 1px solid var(--rule);
+            border-bottom: 1px solid var(--rule);
+            margin-top: 32px;
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            overflow-x: auto;
+        }
+        .stats-bar .stat strong {
+            color: var(--accent);
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0;
+            margin-right: 6px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .auto-tag {
+            display: inline-block;
+            padding: 1px 6px;
+            margin-left: 8px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            text-transform: uppercase;
+            vertical-align: 1px;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .status-pill.active     { color: var(--accent); border: 1px solid var(--accent); }
+        .status-pill.queued     { color: var(--text); border: 1px solid var(--rule); }
+        .status-pill.idle       { color: var(--text-muted); border: 1px solid var(--rule-soft); }
+        .status-pill.disabled   { color: var(--text-dim); border: 1px solid var(--rule-soft); }
+        .status-pill.completed  { color: var(--text-dim); border: 1px solid transparent; opacity: 0.5; }
+        .status-pill.blocked    { color: #d0a030; border: 1px solid #d0a030; }
+        /* All farmable tiers received — subtle green instead of an alert */
+        .auto-tag.claimed-all   { color: #4f9d5a; border-color: #4f9d5a; }
+
+        /* "Received" tab */
+        .claimed-search { display: flex; gap: 8px; margin-bottom: 20px; }
+        .claimed-search input {
+            flex: 1;
+            background: var(--bg-elev);
+            border: 1px solid var(--rule);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            padding: 10px 12px;
+        }
+        .claimed-search input:focus { outline: none; border-color: var(--accent); }
+        .claimed-day {
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent);
+            font-weight: 700;
+            padding: 18px 0 8px;
+            border-bottom: 1px solid var(--rule-soft);
+            margin-bottom: 8px;
+        }
+        .claimed-day .count { color: var(--text-dim); font-weight: 400; margin-left: 10px; letter-spacing: 0.04em; }
+        .claimed-row {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--rule-soft);
+            font-size: 13px;
+        }
+        .claimed-row .time { color: var(--text-dim); font-size: 11px; min-width: 42px; }
+        .claimed-row .reward { color: var(--text); flex: 1; min-width: 180px; }
+        /* Game brighter than the campaign: that's what you scan for at a glance */
+        .claimed-row .game-name { color: var(--text-muted); font-size: 12px; min-width: 200px; text-align: right; }
+        .claimed-row .campaign-name { color: var(--text-dim); font-size: 11px; min-width: 190px; text-align: right; }
+        .claimed-row .ext { color: var(--text-dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+        .claimed-empty { color: var(--text-dim); padding: 24px 0; text-align: center; }
+
+        .toggle {
+            position: relative;
+            width: 32px; height: 16px;
+            background: var(--rule);
+            cursor: pointer;
+            transition: background 200ms;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px; left: 2px;
+            width: 12px; height: 12px;
+            background: var(--text-muted);
+            transition: all 200ms;
+        }
+        .toggle.on { background: var(--accent); }
+        .toggle.on::after { left: 18px; background: var(--bg); }
+        .toggle.disabled-ui { cursor: not-allowed; opacity: 0.4; }
+
+        .settings-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--rule-soft);
+        }
+        .settings-row:last-child { border-bottom: none; }
+        .settings-label { flex: 1; min-width: 0; }
+        .settings-label > div:first-child { font-weight: 600; }
+
+        .games-list { list-style: none; padding: 0; margin: 0 0 16px 0; }
+        .games-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--rule-soft);
+            font-size: 13px;
+            cursor: grab;
+            transition: background 140ms;
+        }
+        .games-item:hover { background: var(--accent-soft); }
+        .games-item.dragging { opacity: 0.4; }
+        .games-item.drag-over { box-shadow: inset 0 2px 0 var(--accent); }
+        .games-handle { color: var(--text-dim); font-size: 14px; user-select: none; }
+        .games-rank {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 11px;
+            min-width: 22px;
+            font-variant-numeric: tabular-nums;
+        }
+        .games-name { flex: 1; color: var(--text); }
+        .games-empty {
+            padding: 20px;
+            color: var(--text-dim);
+            font-size: 12px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            border: 1px dashed var(--rule);
+        }
+
+        .games-add { display: flex; gap: 8px; margin-top: 12px; position: relative; }
+        .games-add input {
+            flex: 1;
+            background: transparent;
+            border: 1px solid var(--rule);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            padding: 10px 14px;
+            outline: none;
+            transition: border-color 180ms;
+        }
+        .games-add input:focus { border-color: var(--accent); }
+        .games-add input::placeholder { color: var(--text-dim); font-size: 12px; }
+
+        .games-suggestions {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0; right: 100px;
+            background: var(--bg-elev);
+            border: 1px solid var(--rule);
+            max-height: 280px;
+            overflow-y: auto;
+            z-index: 50;
+            display: none;
+        }
+        .games-suggestions.show { display: block; }
+        .games-suggestions .sug-item {
+            padding: 9px 14px;
+            font-size: 12px;
+            color: var(--text);
+            cursor: pointer;
+            border-bottom: 1px solid var(--rule-soft);
+            transition: background 120ms;
+        }
+        .games-suggestions .sug-item:last-child { border-bottom: none; }
+        .games-suggestions .sug-item:hover,
+        .games-suggestions .sug-item.active { background: var(--accent); color: var(--bg); }
+        .games-suggestions .sug-empty {
+            padding: 14px;
+            font-size: 11px;
+            color: var(--text-dim);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .help-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+        }
+        .help-section h3 {
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--accent);
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--rule);
+            margin-bottom: 14px;
+        }
+        .help-list { list-style: none; }
+        .help-list li {
+            display: flex;
+            gap: 16px;
+            padding: 8px 0;
+            font-size: 12px;
+            border-bottom: 1px solid var(--rule-soft);
+        }
+        .help-key {
+            color: var(--accent);
+            font-weight: 700;
+            min-width: 80px;
+            font-variant-numeric: tabular-nums;
+        }
+        .help-desc { color: var(--text-muted); }
+        .help-prose {
+            font-size: 12px;
+            line-height: 1.75;
+            color: var(--text-muted);
+        }
+        .help-prose strong { color: var(--text); font-weight: 500; }
+        .help-prose .accent { color: var(--accent); }
+        .help-prose code {
+            background: var(--bg-elev);
+            border: 1px solid var(--rule-soft);
+            padding: 1px 6px;
+            font-size: 11px;
+        }
+        .help-prose p { margin-bottom: 14px; }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 10, 11, 0.78);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            animation: fade-in 200ms;
+        }
+        .modal-overlay.show { display: flex; }
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+        .modal {
+            background: var(--bg-elev);
+            border: 1px solid var(--rule);
+            border-top: 3px solid var(--accent);
+            min-width: 420px;
+            max-width: 540px;
+            padding: 24px 28px;
+            animation: modal-in 280ms cubic-bezier(.16,.84,.36,1);
+        }
+        @keyframes modal-in {
+            from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .modal-title {
+            font-size: 11px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+        .modal input, .modal select {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--rule);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 14px;
+            padding: 12px 14px;
+            outline: none;
+            margin-bottom: 18px;
+            transition: border-color 180ms;
+        }
+        .modal input:focus, .modal select:focus { border-color: var(--accent); }
+        .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+        .toast-root {
+            position: fixed;
+            top: 24px; right: 24px;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .toast {
+            background: var(--bg-elev);
+            border: 1px solid var(--rule);
+            border-left: 3px solid var(--accent);
+            padding: 12px 18px;
+            font-size: 12px;
+            color: var(--text);
+            min-width: 260px;
+            animation: toast-in 280ms cubic-bezier(.16,.84,.36,1);
+            pointer-events: auto;
+        }
+        .toast.success { border-left-color: var(--live); }
+        .toast.error   { border-left-color: var(--danger); }
+        .toast.fade    { animation: toast-out 200ms forwards; }
+        @keyframes toast-in {
+            from { opacity: 0; transform: translateX(20px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes toast-out { to { opacity: 0; transform: translateX(20px); } }
+
+        @media (max-width: 760px) {
+            .canvas { padding: 24px 16px; }
+            .help-grid { grid-template-columns: 1fr; }
+            .meta { display: none; }
+            .stats-bar { flex-wrap: wrap; gap: 16px; }
+            .tab-bar { overflow-x:auto; }
+            .tab { padding:14px 8px; gap:5px; font-size:11px; }
+        }
+
+        .profile-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:24px 0; }
+        .profile-bar .panel-head {flex-basis:100%;margin-bottom:2px;}
+        .profile-bar label {font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;}
+        .profile-bar select {font:inherit;font-size:12px;color:var(--text);background:var(--bg);border:1px solid var(--rule);padding:8px;max-width:100%;}
+        #profile-status {flex-basis:100%;font-size:12px;overflow-wrap:anywhere;}
+        #profile-scope {flex-basis:100%;font-size:11px;color:var(--text-muted);}
+        #profile-login {color:var(--text);background:var(--bg);border:1px solid var(--rule);padding:24px;width:min(560px,90vw);font:inherit;}
+        #profile-login::backdrop {background:#000b;}
+        #profile-login h2 {font-size:14px;margin-bottom:18px;text-transform:uppercase;letter-spacing:.1em;}
+        #profile-login p {font-size:12px;color:var(--text-dim);margin:14px 0;}
+        #profile-login input {box-sizing:border-box;width:100%;margin:12px 0;padding:12px;background:var(--bg);color:var(--text);border:1px solid var(--rule);font:inherit;}
+        #profile-login-error {color:var(--danger) !important;overflow-wrap:anywhere;}
+        .profile-overview {margin:24px 0;}
+        .overview-heading {display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;}
+        .overview-heading h2 {font:inherit;}
+        #overview-status {color:var(--text-dim);font-size:11px;}
+        .overview-scroll {overflow:auto;max-height:calc(100vh - 340px);}
+        .profile-overview table {min-width:650px;}
+        .profile-overview thead th {position:sticky;top:0;background:var(--bg);z-index:1;}
+        .profile-overview tr.selected {background:var(--accent-soft);}
+        #reward-policy label {display:flex;flex-direction:column;gap:6px;font-size:12px;}
+        #reward-policy input, #reward-policy select {font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--rule);padding:8px;max-width:100%;}
+        #reward-status {margin:14px 0;font-size:12px;}
+        #reward-policy fieldset {min-width:0;}
+        #panel-rewards .reward-box {border:1px solid var(--rule);padding:20px;margin-bottom:20px;min-width:0;}
+        #panel-rewards .reward-box .panel-head {flex-wrap:wrap;gap:12px;}
+        #panel-rewards .reward-box p {line-height:1.6;overflow-wrap:anywhere;}
+        #reward-policy fieldset {border:0;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px;}
+        #reward-policy .reward-toggle {grid-column:1/-1;flex-direction:row;align-items:center;}
+        #reward-policy input[type=checkbox] {width:16px;height:16px;padding:0;margin:0;accent-color:var(--accent);}
+        #reward-policy button {justify-self:start;align-self:end;}
+        .reward-checks {display:grid;gap:10px;margin:16px 0;}
+        .reward-check {border-left:2px solid var(--rule);padding:4px 12px;font-size:12px;line-height:1.6;overflow-wrap:anywhere;}
+        .reward-check.failed {border-color:var(--danger);}
+        .reward-check small {display:block;color:var(--text-dim);}
+        #panel-rewards .table-wrap table {min-width:650px;}
+        #reward-history td:last-child {max-width:300px;overflow-wrap:anywhere;}
+        #reward-history td:last-child .btn {margin:8px 8px 0 0;}
+        @media(max-width:600px) {#panel-rewards .reward-box {padding:14px;}}
+
+        .overview-account th {padding:16px 0 8px;text-align:left;border-bottom:1px solid var(--rule);font-weight:400;}
+        .overview-account .overview-streams {display:inline-flex;margin-left:16px;}
+        .overview-account .overview-state {margin-left:16px;color:var(--text-muted);font-size:11px;}
+        #accounts-summary {font-size:12px;margin:16px 0;color:var(--text-dim);}
+        .row-actions:focus-within {opacity:1;}
+        .overview-select { font:inherit; color:var(--text); border:0; background:none; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+        .overview-select[aria-current=true] { color:var(--accent); }
+        .overview-select:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+        .overview-select:disabled { opacity:.5; cursor:default; }
+        .overview-streams { display:flex; flex-wrap:wrap; gap:6px; }
+        .overview-stream { padding:2px 6px; border:1px solid var(--rule); white-space:nowrap; }
+        .overview-stream small, .overview-error { color:var(--text-dim); }
+        .overview-error { display:block; max-width:260px; overflow-wrap:anywhere; }
+    </style>
+</head>
+<body>
+    <div class="canvas">
+
+        <header class="masthead">
+            <div class="brand">streampoint<span class="dot">.</span>farmer</div>
+            <div class="meta">
+                <span id="user-info">— · —</span>
+                <span class="sep">·</span>
+                <span id="version">v—</span>
+            </div>
+        </header>
+
+        <section class="profile-bar panel" id="profile-bar" aria-label="Platform accounts" hidden>
+            <div class="panel-head"><span class="panel-title">Accounts<span class="dim">separate logins · shared platform targets</span></span></div>
+            <label for="platform-select">Platform</label><select id="platform-select"><option value="twitch">Twitch</option><option value="kick">Kick</option></select>
+            <label for="profile-select">Account</label>
+            <select id="profile-select"></select>
+            <button class="btn" id="profile-add" type="button">Add user</button>
+            <button class="btn" id="profile-start" type="button">Start</button>
+            <button class="btn" id="profile-stop" type="button">Stop</button>
+            <button class="btn" id="profile-reconnect" type="button">Reconnect</button>
+            <button class="btn" id="profile-remove" type="button">Remove</button>
+            <div id="profile-status" role="status" aria-live="polite"></div>
+            <small id="profile-scope">Targets and preferences apply to accounts on the selected platform.</small>
+        </section>
+        <dialog id="profile-login" aria-labelledby="profile-login-title">
+            <form id="profile-login-form">
+                <h2 id="profile-login-title">Add Twitch user</h2>
+                <p>Open Twitch login. To add a different account, sign in to that account in a private window or a separate browser profile.</p>
+                <p><a id="profile-login-link" target="_blank" rel="noopener noreferrer">Open Twitch login</a></p>
+                <label for="profile-credential">Paste the full returned Twitch URL (or token)</label>
+                <input type="password" id="profile-credential" required autocomplete="off" spellcheck="false">
+                <p id="profile-login-error" role="alert"></p>
+                <button class="btn" id="profile-login-save" type="submit">Save user</button>
+                <button class="btn" id="profile-login-cancel" type="button">Cancel</button>
+            </form>
+        </dialog>
+        <div class="update-banner" id="update-banner"></div>
+
+        <div class="status-line">
+            <span>uptime <strong id="uptime">--:--:--</strong></span>
+            <span>last sync <strong id="last-sync">--:--:--</strong></span>
+            <span id="resource-usage" role="status" title="App and its Kick workers. CPU: 100% equals one logical core. RAM: summed resident memory (RSS).">CPU — · RAM —</span>
+            <div class="pulse">
+                <span class="pulse-dot"></span>
+                <span>live</span>
+            </div>
+        </div>
+
+        <div id="accounts-summary" class="dim" role="status"></div>
+        <nav class="tab-bar" id="tab-bar" role="tablist">
+            <button class="tab" data-tab="overview"><span class="tab-num">00</span><span class="tab-label">Overview</span></button>
+            <button class="tab active" data-tab="channels">
+                <span class="tab-num">01</span>
+                <span class="tab-label">Channels</span>
+            </button>
+            <button class="tab" data-tab="drops">
+                <span class="tab-num">02</span>
+                <span class="tab-label">Drops</span>
+            </button>
+            <button class="tab" data-tab="claimed">
+                <span class="tab-num">03</span>
+                <span class="tab-label">Received</span>
+            </button>
+            <button class="tab" data-tab="help">
+                <span class="tab-num">04</span>
+                <span class="tab-label">Help</span>
+            </button>
+            <button class="tab" data-tab="rewards"><span class="tab-num">05</span><span class="tab-label">Rewards</span></button>
+            <span class="tab-indicator" id="tab-indicator"></span>
+        </nav>
+
+        <main class="content">
+        <section class="tab-panel profile-overview panel" id="profile-overview" aria-labelledby="overview-summary" hidden>
+            <div class="overview-heading panel-head">
+                <h2 class="panel-title" id="overview-summary">All profiles</h2>
+                <span id="overview-status" role="status" aria-live="polite">Loading overview…</span>
+            </div>
+            <div class="overview-scroll" tabindex="0" role="region" aria-label="All profile streams">
+                <table aria-label="All profiles and active streams">
+                    <thead><tr><th scope="col">Channel</th><th scope="col">Activity</th><th scope="col" class="r">Gain</th><th scope="col" class="r">Balance</th><th scope="col">Last verified</th></tr></thead>
+                    <tbody id="overview-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+
+            <section class="tab-panel active" id="panel-channels">
+                <div id="active-drop-host"></div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="panel-title">Streams<span class="dim" id="streams-meta">—</span></div>
+                        <div class="panel-actions">
+                            <button class="btn btn-accent" id="btn-add-channel">+ Add Channel</button>
+                        </div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead id="streams-head">
+                                <tr>
+                                    <th style="width:40px">Pri</th>
+                                    <th>Channel</th>
+                                    <th style="width:100px">Status</th>
+                                    <th>Game</th>
+                                    <th style="width:110px">Streak</th>
+                                    <th class="r" style="width:90px">Balance</th>
+                                    <th class="r" style="width:80px">Earned</th>
+                                    <th class="r" style="width:60px">Claims</th>
+                                    <th class="r" style="width:90px"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="channels-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="panel-title">Event Log<span class="dim">last 50</span></div>
+                    </div>
+                    <div class="log-list" id="log-list"></div>
+                </div>
+
+                <div class="stats-bar">
+                    <div class="stat"><strong id="s-points">0</strong><span id="points-label">Points Earned</span></div>
+                    <div class="stat"><strong id="s-claims">0</strong>Claims</div>
+                    <div class="stat"><strong id="s-online">0/0</strong>Online</div>
+                    <div class="stat"><strong id="s-watching">0/2</strong>Watching</div>
+                    <div class="stat"><strong id="s-drops">0</strong>Drops</div>
+                </div>
+            </section>
+
+            <section class="tab-panel" id="panel-drops">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="panel-title">Drop Campaigns<span class="dim" id="drops-meta">—</span></div>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Campaign</th>
+                                    <th>Game</th>
+                                    <th style="width:140px">Progress</th>
+                                    <th style="width:120px">Channel</th>
+                                    <th style="width:100px">Status</th>
+                                    <th class="r" style="width:90px">Enabled</th>
+                                </tr>
+                            </thead>
+                            <tbody id="drops-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="panel-title">Wanted Games<span class="dim">drag to reorder · top wins</span></div>
+                    </div>
+                    <ul class="games-list" id="games-list"></ul>
+                    <div class="games-add">
+                        <input type="text" id="games-input" placeholder="Type to search Twitch catalog… (Enter saves selection or typed text)" autocomplete="off">
+                        <button class="btn btn-accent" id="games-add-btn">Add</button>
+                        <div class="games-suggestions" id="games-suggestions"></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="panel-title">Settings<span class="dim">live · takes effect at next inventory cycle</span></div>
+                    </div>
+                    <div class="settings-row" id="setting-autoclaim-row">
+                        <div class="settings-label">
+                            <div>Auto-claim completed drops</div>
+                            <div class="dim" style="font-size:12px">When off, 100%-complete drops stay in inventory until you claim them via Twitch.</div>
+                        </div>
+                        <div class="toggle" id="setting-autoclaim-toggle" role="switch" aria-checked="true" tabindex="0"></div>
+                    </div>
+                    <div class="settings-row" id="setting-skipbadge-row">
+                        <div class="settings-label">
+                            <div>Skip badge &amp; emote campaigns</div>
+                            <div class="dim" style="font-size:12px">Ignore campaigns whose rewards are only badges or emotes. Campaigns that also award in-game items are kept.</div>
+                        </div>
+                        <div class="toggle" id="setting-skipbadge-toggle" role="switch" aria-checked="false" tabindex="0"></div>
+                    </div>
+                    <div class="settings-row" id="setting-badgelast-row">
+                        <div class="settings-label">
+                            <div>Badges &amp; emotes last</div>
+                            <div class="dim" style="font-size:12px">Farm badge/emote-only campaigns only when no normal campaign has a live channel. No effect while "Skip badge &amp; emote" is on.</div>
+                        </div>
+                        <div class="toggle" id="setting-badgelast-toggle" role="switch" aria-checked="false" tabindex="0"></div>
+                    </div>
+                    <div class="settings-row" id="setting-skipsub-row">
+                        <div class="settings-label">
+                            <div>Skip subscription rewards</div>
+                            <div class="dim" style="font-size:12px">Ignore campaigns that contain a reward requiring a subscription.</div>
+                        </div>
+                        <div class="toggle" id="setting-skipsub-toggle" role="switch" aria-checked="false" tabindex="0"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab-panel" id="panel-claimed">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div class="panel-title">Received Drops<span class="dim" id="claimed-meta">—</span></div>
+                    </div>
+                    <div class="claimed-search">
+                        <input type="text" id="claimed-input" placeholder="Search by game, campaign, or reward… (e.g. Marbles, Anno)" autocomplete="off">
+                        <button class="btn" id="claimed-clear">Reset</button>
+                    </div>
+                    <div id="claimed-list"></div>
+                </div>
+            </section>
+
+            <section class="tab-panel" id="panel-rewards" aria-label="Boost redemption">
+                <div class="panel reward-box" aria-label="Reward policy"><div class="panel-head"><div class="panel-title">Reward policy<span class="dim">per account · channel points</span></div></div>
+                <p class="dim">Link this platform account in PokeIdle before redeeming. Platform acceptance does not verify game credit. Spending uses configured streams and may stack boost hours.</p>
+                <p id="reward-status" role="status"></p>
+                <form id="reward-policy"><fieldset disabled>
+                    <label class="reward-toggle"><input type="checkbox" id="reward-enabled"> Enable automatic redemption</label>
+                    <label>Preferred boost <select id="reward-type"><option value="">Choose a boost</option><option value="xp">XP</option><option value="capture">Catch</option><option value="shiny">Shiny</option></select></label>
+                    <label>Max points per redemption <input id="reward-max" type="number" min="1" max="1000000000" step="1"></label>
+                    <label>Max points per UTC day <input id="reward-day" type="number" min="1" max="1000000000" step="1"></label>
+                    <label>Keep per channel <input id="reward-reserve" type="number" min="0" max="1000000000" step="1"></label>
+                    <button class="btn btn-accent" type="submit">Save policy</button>
+                </fieldset></form>
+                <p id="reward-spent" class="dim"></p></div>
+                <div class="panel reward-box" aria-label="Available boosts"><div class="panel-head"><div class="panel-title">Available boosts<span class="dim">fresh availability checked again before spending</span></div><button class="btn" id="reward-refresh" type="button">Check availability</button></div><div id="reward-checks" class="reward-checks" role="status"></div><div class="table-wrap"><table><thead><tr><th>Channel</th><th>Boost</th><th class="r">Cost</th><th>Duration</th><th>Status</th></tr></thead><tbody id="reward-catalogue"></tbody></table></div></div>
+                <div class="panel reward-box" aria-label="Redemption history"><div class="panel-head"><div class="panel-title">Redemption history<span class="dim">last 100 · retained across restarts</span></div></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Channel</th><th>Boost / cost</th><th>State</th><th>Operation / resolution</th></tr></thead><tbody id="reward-history"></tbody></table></div></div>
+            </section>
+            <section class="tab-panel" id="panel-help">
+                <div class="help-grid" id="kick-help" hidden>
+                    <div class="help-section"><h3>Keyboard</h3><ul class="help-list"><li><span class="help-key">1 / 2</span><span class="help-desc">Channels / Help</span></li><li><span class="help-key">N</span><span class="help-desc">Add channel</span></li><li><span class="help-key">Esc</span><span class="help-desc">Cancel dialog</span></li></ul></div>
+                    <div class="help-section"><h3>Kick channel points</h3><p>Up to eight shared targets; one active stream per account. Empty targets wait. Start resumes an account paused after 30 minutes without confirmed gain.</p><p>Observed gain counts fresh positive balance changes. Unknown data displays —. Each balance shows its last verification time.</p></div>
+                </div>
+                <div class="help-grid" id="twitch-help">
+                    <div class="help-section">
+                        <h3>Keyboard</h3>
+                        <ul class="help-list">
+                            <li><span class="help-key">1 / 2 / 3</span><span class="help-desc">Switch tab directly</span></li>
+                            <li><span class="help-key">Tab</span><span class="help-desc">Cycle tabs forward</span></li>
+                            <li><span class="help-key">Shift+Tab</span><span class="help-desc">Cycle tabs back</span></li>
+                            <li><span class="help-key">/</span><span class="help-desc">Focus games search</span></li>
+                            <li><span class="help-key">N</span><span class="help-desc">New channel modal</span></li>
+                            <li><span class="help-key">Esc</span><span class="help-desc">Close modal / cancel</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="help-section">
+                        <h3>Status Glyphs</h3>
+                        <ul class="help-list">
+                            <li><span class="help-key" style="color:var(--accent)">●</span><span class="help-desc">Watching (drops Watcher active)</span></li>
+                            <li><span class="help-key" style="color:var(--live)">●</span><span class="help-desc">Live channel (online)</span></li>
+                            <li><span class="help-key" style="color:var(--text-dim)">○</span><span class="help-desc">Offline channel</span></li>
+                            <li><span class="help-key" style="color:var(--accent)">P0</span><span class="help-desc">Drop-active (auto-promoted)</span></li>
+                            <li><span class="help-key">P1</span><span class="help-desc">Always-watch priority</span></li>
+                            <li><span class="help-key" style="color:var(--text-dim)">P2</span><span class="help-desc">Rotation-eligible</span></li>
+                            <li><span class="help-key" style="color:var(--accent)">[Auto]</span><span class="help-desc">Account-linked, not in wanted_games</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="help-section" style="grid-column:1/-1">
+                        <h3>How streampoint.farmer farms</h3>
+                        <div class="help-prose">
+                            <p>Two independent credit pipelines run side by side:</p>
+                            <p><strong class="accent">Drops</strong> — the picked drop channel is owned exclusively by the drops Watcher, sending GraphQL <code>sendSpadeEvents</code> heartbeats every ~59 seconds and polling <code>DropCurrentSession</code> every minute. Auto-claim fires when a drop hits 100%.</p>
+                            <p><strong class="accent">Channel-Points</strong> — up to 3 rotation channels (experimental) are watched at a time via the legacy <code>POST spade.twitch.tv/track</code> endpoint. Bonus claims (the chest icon) are auto-claimed via PubSub. Rotation cycles through online channels every 5 minutes.</p>
+                            <p>Priority: <strong>P0</strong> (auto, drop-active channels) → <strong>P1</strong> (always-watch) → <strong>P2</strong> (rotate). The drops Watcher's current channel is skipped by points rotation to avoid double-tracking.</p>
+                            <p>Drop campaigns marked <span class="accent">[Auto]</span> are farmed automatically because the account is linked — they're not in your wanted_games priority list. With an empty wanted_games list, every linked campaign is auto-discovered and the marker is hidden.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="modal-add-channel">
+        <div class="modal">
+            <div class="modal-title">Add Channel</div>
+            <input type="text" id="add-channel-input" aria-describedby="channel-partner-status" placeholder="Channel login (or choose a PokeIdle partner below)" autocomplete="off">
+            <label class="dim" for="channel-partners">PokeIdle partners</label>
+            <select id="channel-partners"><option value="">Choose a partner (optional)</option></select>
+            <p class="dim" id="channel-partner-status" role="status"></p>
+            <div class="modal-actions">
+                <button class="btn" data-modal-close>Cancel</button>
+                <button class="btn btn-accent" id="btn-add-channel-confirm">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-root" id="toast-root"></div>
+
+    <script>
+    /*
+       All dynamic content reaches the DOM via createElement + textContent
+       — we never parse HTML strings from data. The few innerHTML assignments
+       below are strictly to clear previously-built nodes (assigning '').
+    */
+    (function(){
+        const state = {
+            tab: 'channels',
+            channels: [],
+            drops: [],
+            stats: {},
+            logs: [],
+            wantedGames: [],
+            claimed: [], // received-drops history, see "Received" tab
+            settings: { auto_claim: true, skip_badge_emote: false, badge_emote_last: false, skip_sub_rewards: false },
+            suggestions: [],
+            sugCursor: -1,
+            sugQuery: '',
+            counters: { 's-points': 0, 's-claims': 0, 's-drops': 0 },
+        };
+
+        const $ = (s, root=document) => root.querySelector(s);
+        const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+
+        // twitchLink builds a safe <a target="_blank"> pointing at the
+        // streamer's Twitch page. login is forced lowercase + run
+        // through encodeURIComponent so an attacker-controlled or
+        // typo'd login can't break out of the URL. rel="noopener" is
+        // mandatory with target="_blank" so the opened tab can't
+        // window.opener-attack us back.
+        function twitchLink(login, displayText) {
+            if (!login || login === '—') {
+                return document.createTextNode(displayText || '—');
+            }
+            const safeLogin = encodeURIComponent(String(login).toLowerCase());
+            const a = document.createElement('a');
+            a.setAttribute('href', 'https://twitch.tv/' + safeLogin);
+            a.setAttribute('target', '_blank');
+            a.setAttribute('rel', 'noopener noreferrer');
+            a.textContent = displayText || login;
+            return a;
+        }
+
+        // tiny DOM helper — element factory
+        function el(tag, props, ...children) {
+            const node = document.createElement(tag);
+            if (props) {
+                for (const [k, v] of Object.entries(props)) {
+                    if (k === 'class') node.className = v;
+                    else if (k === 'style') node.setAttribute('style', v);
+                    else if (k === 'text') node.textContent = v;
+                    else if (k === 'data') {
+                        for (const [dk, dv] of Object.entries(v)) node.dataset[dk] = dv;
+                    } else if (k.startsWith('on')) {
+                        node.addEventListener(k.slice(2).toLowerCase(), v);
+                    } else {
+                        node.setAttribute(k, v);
+                    }
+                }
+            }
+            for (const c of children) {
+                if (c == null) continue;
+                if (typeof c === 'string') node.appendChild(document.createTextNode(c));
+                else node.appendChild(c);
+            }
+            return node;
+        }
+        function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+
+        // ─── Tab switching ───────────────────────────────────────
+        function setTab(name) {
+            if (profileMode && platform === "kick" && !["overview","channels","help","rewards"].includes(name)) name="channels";
+            state.tab = name;
+            $$('.tab').forEach(t => {t.classList.toggle('active',t.dataset.tab===name);t.setAttribute('role','tab');t.setAttribute('aria-selected',String(t.dataset.tab===name));});
+            $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === (name==='overview'?'profile-overview':'panel-' + name)));
+            updateTabIndicator();
+            if (name==='rewards') void loadRewards();
+        }
+        function updateTabIndicator() {
+            const active = $('.tab.active');
+            if (!active) return;
+            const ind = $('#tab-indicator');
+            ind.style.width = active.offsetWidth + 'px';
+            ind.style.transform = `translateX(${active.offsetLeft}px)`;
+        }
+        $$('.tab').forEach(t => t.addEventListener('click', () => setTab(t.dataset.tab)));
+        window.addEventListener('resize', updateTabIndicator);
+
+        // ─── Keyboard shortcuts ──────────────────────────────────
+        document.addEventListener('keydown', (e) => {
+            if ($('#profile-login').open || e.target.closest('#profile-bar') || e.target.closest('#profile-overview')) return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+                if (e.key === 'Escape') { closeAllModals(); e.target.blur(); }
+                return;
+            }
+            if (e.key === '0' && profileMode) setTab('overview');
+            else if (e.key === '1') setTab('channels');
+            else if (e.key === '2') setTab(platform === 'kick' ? 'help' : 'drops');
+            else if (e.key === '3') setTab('help');
+            else if (e.key === '4') setTab('rewards');
+            else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); cycleTab(1); }
+            else if (e.key === 'Tab' && e.shiftKey)  { e.preventDefault(); cycleTab(-1); }
+            else if (e.key === '/' && platform !== 'kick') { e.preventDefault(); setTab('drops'); $('#games-input').focus(); }
+            else if (e.key.toLowerCase() === 'n') { e.preventDefault(); openAddChannelModal(); }
+            else if (e.key === 'Escape') closeAllModals();
+        });
+        function cycleTab(dir) {
+            const order = (profileMode ? ['overview'] : []).concat(platform === 'kick' ? ['channels','help','rewards'] : ['channels', 'drops', 'claimed','help','rewards']);
+            const idx = order.indexOf(state.tab);
+            setTab(order[(idx + dir + order.length) % order.length]);
+        }
+
+        // ─── Toast ───────────────────────────────────────────────
+        function toast(msg, kind='info', duration=3200) {
+            const root = $('#toast-root');
+            const t = el('div', { class: 'toast ' + kind, text: msg });
+            root.appendChild(t);
+            setTimeout(() => {
+                t.classList.add('fade');
+                setTimeout(() => t.remove(), 200);
+            }, duration);
+        }
+
+        // ─── Modal ───────────────────────────────────────────────
+        function openAddChannelModal() {
+            $('#modal-add-channel').classList.add('show');
+            const inp = $('#add-channel-input');
+            inp.value = '';
+            void loadChannelPartners();
+            setTimeout(() => inp.focus(), 50);
+        }
+        async function loadChannelPartners(){
+            const owner=platform;
+            clear($('#channel-partners'));
+            $('#channel-partners').appendChild(el('option',{value:'',text:'Choose a partner (optional)'}));
+            $('#channel-partner-status').textContent='Loading PokeIdle partners…';
+            try{
+                const response=await fetch('/api/streamers?platform='+encodeURIComponent(owner));
+                if(!response.ok)throw new Error();
+                const data=await response.json();
+                if(platform!==owner)return;
+                for(const entry of data.streamers)$('#channel-partners').appendChild(el('option',{value:entry.login,text:entry.login+' · '+entry.name}));
+                $('#channel-partner-status').textContent=data.streamers.length+' PokeIdle partners · snapshot '+new Date(data.fetched_at).toLocaleDateString()+'. Choose a partner, or enter another channel.';
+            }catch{
+                if(platform===owner)$('#channel-partner-status').textContent='Partner suggestions unavailable. Enter a channel manually.';
+            }
+        }
+        function closeAllModals() {
+            $$('.modal-overlay').forEach(m => m.classList.remove('show'));
+        }
+        $$('.modal-overlay').forEach(m => {
+            m.addEventListener('click', (e) => { if (e.target === m) closeAllModals(); });
+        });
+        $$('[data-modal-close]').forEach(b => b.addEventListener('click', closeAllModals));
+        $('#channel-partners').addEventListener('change',event=>{if(event.target.value)$('#add-channel-input').value=event.target.value;});
+        $('#btn-add-channel').addEventListener('click', openAddChannelModal);
+        $('#btn-add-channel-confirm').addEventListener('click', addChannelFromModal);
+        $('#add-channel-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') addChannelFromModal();
+        });
+
+        async function addChannelFromModal() {
+            const login = $('#add-channel-input').value.trim().toLowerCase();
+            if (!login) return;
+            try {
+                const r = await apiFetch('/api/channels', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ login }),
+                });
+                if (!r.ok) {
+                    const err = await r.json();
+                    toast(err.error || 'failed to add', 'error');
+                    return;
+                }
+                toast('added ' + login, 'success');
+                closeAllModals();
+                refresh();
+            } catch (e) { toast('network: ' + e.message, 'error'); }
+        }
+
+        // ─── Format helpers ──────────────────────────────────────
+        function fmtNumber(n) {
+            if (n == null) return '—';
+            if (n < 1000) return String(n);
+            if (n < 1000000) return (n/1000).toFixed(1).replace(/\.0$/, '') + 'K';
+            return (n/1000000).toFixed(2).replace(/\.0+$/, '') + 'M';
+        }
+
+        // ─── Render: channels table ──────────────────────────────
+        function configurePlatform() {
+            if (layoutPlatform===platform) return;
+            layoutPlatform=platform;
+            const kick=platform==='kick';
+            for (const tab of $$('.tab')) {
+                tab.hidden=kick && ['drops','claimed'].includes(tab.dataset.tab);
+                if (tab.dataset.tab==='help') tab.querySelector('.tab-num').textContent=kick?'02':'04';
+            }
+            $('#kick-help').hidden=!kick;$('#twitch-help').hidden=kick;
+            $('#points-label').textContent=kick?'Gain':'Points Earned';
+            $('#s-claims').parentElement.hidden=kick;$('#s-drops').parentElement.hidden=kick;
+            $('#active-drop-host').hidden=kick;
+            const titles=kick ? ['Channel','Status','Watching','Viewers','Balance','Last verified',''] : ['Pri','Channel','Status','Game','Streak','Balance','Earned','Claims',''];
+            clear($('#streams-head'));const row=el('tr');
+            titles.forEach(title=>row.appendChild(el('th',{text:title,...(['Balance','Earned','Claims','Viewers'].includes(title)?{class:'r'}:{})})));$('#streams-head').appendChild(row);
+            setTab(state.tab);
+        }
+        function renderKickChannels(body) {
+            const channels=[...state.channels].sort((a,b)=>Number(b.is_watching)-Number(a.is_watching)||a.login.localeCompare(b.login));
+            if (!channels.length) body.appendChild(el('tr',null,el('td',{colspan:'7',class:'empty-state',text:'no channels — press N to add one'})));
+            for (const channel of channels) {
+                const known=channel.is_online!=null;
+                const status=channel.paused?'PAUSED':channel.eligible===false?'NO POINTS':!known?'—':channel.is_online?'LIVE':'OFF';
+                const link=el('a',{href:'https://kick.com/'+encodeURIComponent(channel.login),target:'_blank',rel:'noopener noreferrer',text:channel.login});
+                const number=value=>el('td',{class:'r'},el('span',{class:'num'+(value==null?' muted':''),text:value==null?'—':fmtNumber(value)}));
+                body.appendChild(el('tr',{data:{login:channel.login}},
+                    el('td',null,el('span',{class:'ch-name'},link)),
+                    el('td',null,el('span',{class:'status-cell'},el('span',{class:'status-dot '+(!known?'':channel.is_online?'live':'offline')}),el('span',{class:'status-text',text:status}))),
+                    el('td',null,el('span',{class:'status-text',text:channel.is_watching?'ACTIVE':'—'})),
+                    number(channel.viewer_count),number(channel.balance),
+                    el('td',null,el('span',{class:'log-time',text:channel.verified_at ? new Date(channel.verified_at).toLocaleTimeString('en-GB') : '—',title:channel.verified_at ? new Date(channel.verified_at).toLocaleString() : 'Not verified'})),
+                    el('td',null,el('div',{class:'row-actions'},el('button',{class:'btn btn-icon btn-danger',type:'button',data:{act:'del',login:channel.login},'aria-label':'Remove '+channel.login,text:'×'})))
+                ));
+            }
+            $('#streams-meta').textContent=channels.length+' channels · '+channels.filter(channel=>channel.is_online===true).length+' online';
+        }
+        function renderChannels() {
+            const body = $('#channels-body');
+            clear(body);
+            if (profileMode && platform==='kick') {renderKickChannels(body);return;}
+            const list = state.channels
+                .filter(c => !c.is_temporary)
+                .sort((a, b) => {
+                    const rank = c => c.is_watching ? 0 : c.is_online ? 1 : 2;
+                    const r = rank(a) - rank(b);
+                    if (r !== 0) return r;
+                    return a.display_name.localeCompare(b.display_name);
+                });
+
+            if (list.length === 0) {
+                const tr = el('tr', null,
+                    el('td', { colspan: '9', style: 'padding:24px;text-align:center;color:var(--text-dim)', text: 'no channels — press N to add one' })
+                );
+                body.appendChild(tr);
+                $('#streams-meta').textContent = '0';
+                return;
+            }
+
+            for (const c of list) {
+                const priClass = c.has_active_drop ? 'p0' : c.priority === 1 ? 'p1' : 'p2';
+                const priLabel = c.has_active_drop ? 'P0' : 'P' + c.priority;
+                const statusClass = c.is_watching ? 'watching' : c.is_online ? 'live' : 'offline';
+                const statusLabel = c.is_watching ? 'WATCH' : c.is_online ? 'LIVE' : 'OFF';
+
+                const gameTd = el('td');
+                if (c.game_name) {
+                    const span = el('span', { class: 'game-cell' + (c.has_active_drop ? ' has-drop' : '') });
+                    span.textContent = c.has_active_drop && c.drop_required > 0
+                        ? c.game_name + ' · ' + Math.floor(c.drop_progress * 100 / c.drop_required) + '%'
+                        : c.game_name;
+                    gameTd.appendChild(span);
+                } else {
+                    gameTd.appendChild(el('span', { class: 'game-cell', style: 'color:var(--text-dim)', text: '—' }));
+                }
+
+                // Watch-streak cell. streak_label comes from the server so
+                // this and the TUI always print the same wording; the phase
+                // key only drives colour. The tooltips explain each state,
+                // because "no bonus" is usually normal — Twitch pays the
+                // bonus only when a streak is actually being continued.
+                const streakTitles = {
+                    hunting:  "Hunting this broadcast's watch-streak bonus",
+                    queued:   'Streak candidate, waiting for a free watch slot',
+                    claimed:  'Watch-streak bonus credited for this broadcast',
+                    no_bonus: 'Watched past the streak target and no bonus arrived — normal unless a streak was running',
+                };
+                const streakTd = el('td');
+                const phase = c.streak_phase || '';
+                const streakWrap = el('span', {
+                    class: 'streak' + (phase ? ' ' + phase : ''),
+                    title: streakTitles[phase] || '',
+                });
+                streakWrap.appendChild(el('span', {
+                    class: 'streak-text',
+                    text: phase === 'claimed' ? '\u2713 claimed' : (c.streak_label || '\u2014'),
+                }));
+                if (phase === 'hunting' && c.streak_target_sec > 0) {
+                    const pct = Math.min(100, Math.round(c.streak_watched_sec * 100 / c.streak_target_sec));
+                    streakWrap.appendChild(el('span', { class: 'streak-rail' }, el('i', { style: 'width:' + pct + '%' })));
+                }
+                streakTd.appendChild(streakWrap);
+
+                const numCell = (val, posClass) => {
+                    if (!val || val <= 0) return el('span', { class: 'num muted', text: '—' });
+                    const s = el('span', { class: 'num' + (posClass ? ' pos' : ''), text: (posClass ? '+' : '') + fmtNumber(val) });
+                    return s;
+                };
+
+                const togglePri = c.priority === 1 ? 2 : 1;
+
+                const tr = el('tr', { data: { login: c.login } },
+                    el('td', null, el('span', { class: 'pri-tag ' + priClass, text: priLabel })),
+                    el('td', null, el('span', { class: 'ch-name' + (c.is_online ? '' : ' offline') }, twitchLink(c.login, c.display_name))),
+                    el('td', null, el('span', { class: 'status-cell' },
+                        el('span', { class: 'status-dot ' + statusClass }),
+                        el('span', { class: 'status-text', text: c.paused ? 'stopped' : statusLabel })
+                    )),
+                    gameTd,
+                    streakTd,
+                    el('td', { class: 'r' }, numCell(c.balance, false)),
+                    el('td', { class: 'r' }, numCell(c.earned, true)),
+                    el('td', { class: 'r' }, c.claims > 0
+                        ? el('span', { class: 'num', text: String(c.claims) })
+                        : el('span', { class: 'num muted', text: '—' })),
+                    el('td', { class: 'r' },
+                        el('div', { class: 'row-actions' },
+                            el('button', {
+                                class: 'btn btn-icon',
+                                title: 'Toggle priority (P' + togglePri + ')',
+                                data: { act: 'pri', login: c.login, newpri: String(togglePri) },
+                                text: 'P' + togglePri,
+                            }),
+                            el('button', {
+                                class: 'btn btn-icon btn-danger',
+                                title: 'Remove',
+                                data: { act: 'del', login: c.login },
+                                text: '×',
+                            }),
+                        )
+                    ),
+                );
+                body.appendChild(tr);
+            }
+            $('#streams-meta').textContent = list.length + ' channels · ' + list.filter(c => c.is_online).length + ' online';
+        }
+
+        $('#channels-body').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-act]');
+            if (!btn) return;
+            const act = btn.dataset.act;
+            const login = btn.dataset.login;
+            if (act === 'del') {
+                if (!confirm('remove ' + login + '?')) return;
+                try {
+                    const r = await apiFetch('/api/channels/' + encodeURIComponent(login), { method: 'DELETE' });
+                    if (!r.ok) { const j = await r.json(); toast(j.error || 'failed', 'error'); return; }
+                    toast('removed ' + login, 'success');
+                    refresh();
+                } catch (e) { toast(e.message, 'error'); }
+            } else if (act === 'pri') {
+                const newpri = parseInt(btn.dataset.newpri, 10);
+                try {
+                    const r = await apiFetch('/api/channels/' + encodeURIComponent(login) + '/priority', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ priority: newpri }),
+                    });
+                    if (!r.ok) { const j = await r.json(); toast(j.error || 'failed', 'error'); return; }
+                    toast(login + ' → P' + newpri, 'success');
+                    refresh();
+                } catch (e) { toast(e.message, 'error'); }
+            }
+        });
+
+        // ─── Render: active drop strip ───────────────────────────
+        function renderActiveDrop() {
+            const host = $('#active-drop-host');
+            clear(host);
+            const active = state.drops.find(d => d.status === 'ACTIVE');
+            if (!active) {
+                host.appendChild(el('div', { class: 'active-drop-empty', text: 'no active drop · waiting for next pick' }));
+                return;
+            }
+            const pct = active.required > 0 ? Math.min(100, Math.floor(active.progress * 100 / active.required)) : 0;
+            const remaining = active.required > 0 ? Math.max(0, active.required - active.progress) : 0;
+
+            const titleNode = el('div', { class: 'active-drop-title' });
+            titleNode.appendChild(document.createTextNode(active.campaign_name));
+            if (active.is_auto_discovered) {
+                titleNode.appendChild(el('span', { class: 'auto-tag', text: 'Auto' }));
+            }
+            titleNode.appendChild(el('span', { class: 'arrow', text: '▸' }));
+            titleNode.appendChild(el('span', { class: 'game', text: active.game_name }));
+
+            const metaNode = el('div', { class: 'active-drop-meta' });
+            metaNode.appendChild(document.createTextNode('channel '));
+            metaNode.appendChild(el('span', { class: 'ch' }, twitchLink(active.channel_login, active.channel_login)));
+
+            const progressLeft = el('span', null);
+            progressLeft.appendChild(el('strong', { text: String(active.progress) }));
+            progressLeft.appendChild(document.createTextNode('/' + active.required + ' min · ' + pct + '%'));
+
+            const wrap = el('div', { class: 'active-drop' },
+                el('div', { class: 'active-drop-head' }, titleNode, metaNode),
+                el('div', { class: 'progress-bar' },
+                    el('div', { class: 'progress-fill', style: 'width:' + pct + '%' })),
+                el('div', { class: 'progress-text' },
+                    progressLeft,
+                    el('span', { text: remaining + ' min remaining · ' + (active.drop_name || '—') }),
+                ),
+            );
+            host.appendChild(wrap);
+        }
+
+        // ─── Render: drops table ─────────────────────────────────
+        function renderDrops() {
+            const body = $('#drops-body');
+            clear(body);
+            if (state.drops.length === 0) {
+                body.appendChild(el('tr', null,
+                    el('td', { colspan: '6', style: 'padding:24px;text-align:center;color:var(--text-dim)', text: 'no campaigns' })
+                ));
+                $('#drops-meta').textContent = '0';
+                return;
+            }
+            for (const d of state.drops) {
+                const status = d.status || (d.is_enabled ? 'ACTIVE' : 'DISABLED');
+                const isCompleted = status === 'COMPLETED';
+                const isDisabled = status === 'DISABLED';
+                const toggleOn = !isDisabled && !isCompleted;
+                let toggleClass = 'toggle';
+                if (toggleOn) toggleClass += ' on';
+                if (isCompleted) toggleClass += ' disabled-ui';
+
+                const campaignTd = el('td');
+                campaignTd.appendChild(document.createTextNode(d.campaign_name));
+                if (d.is_auto_discovered) campaignTd.appendChild(el('span', { class: 'auto-tag', text: 'Auto' }));
+                if (d.block_reason) campaignTd.appendChild(el('span', { class: 'auto-tag', text: d.block_reason }));
+
+                const progress = d.required > 0
+                    ? d.progress + '/' + d.required + ' · ' + d.percent + '%'
+                    : '—';
+
+                // How many tiers of the campaign have been received? Makes it
+                // visible whether a tiered campaign is done — without this a
+                // finished campaign looks identical to an untouched one.
+                const dropsTd = el('td', null, el('span', { class: 'num', text: progress }));
+                if (d.watchable_drops > 0) {
+                    const done = d.claimed_drops >= d.watchable_drops;
+                    dropsTd.appendChild(el('span', {
+                        class: 'auto-tag' + (done ? ' claimed-all' : ''),
+                        text: d.claimed_drops + '/' + d.watchable_drops + ' received',
+                    }));
+                }
+
+                const channel = d.channel_login || '—';
+                const tr = el('tr', null,
+                    campaignTd,
+                    el('td', null, el('span', { class: 'game-cell', text: d.game_name || '—' })),
+                    dropsTd,
+                    el('td', null, el('span', { class: 'ch-name' + (channel === '—' ? ' offline' : '') }, twitchLink(d.channel_login, channel))),
+                    el('td', null, el('span', { class: 'status-pill ' + status.toLowerCase(), text: status })),
+                    el('td', { class: 'r' },
+                        el('span', {
+                            class: toggleClass,
+                            data: { toggle: '', cid: d.campaign_id, enabled: String(toggleOn) },
+                        })
+                    ),
+                );
+                body.appendChild(tr);
+            }
+            const activeCount = state.drops.filter(d => d.status === 'ACTIVE').length;
+            const queuedCount = state.drops.filter(d => d.status === 'QUEUED').length;
+            const blockedCount = state.drops.filter(d => d.status === 'BLOCKED').length;
+            $('#drops-meta').textContent = activeCount + ' active · ' + queuedCount + ' queued ·'
+                + (blockedCount ? ' ' + blockedCount + ' blocked ·' : '') + ' ' + state.drops.length + ' total';
+        }
+
+        $('#drops-body').addEventListener('click', async (e) => {
+            const t = e.target.closest('[data-toggle]');
+            if (!t || t.classList.contains('disabled-ui')) return;
+            const cid = t.dataset.cid;
+            const newEnabled = t.dataset.enabled !== 'true';
+            try {
+                const r = await apiFetch('/api/drops/' + encodeURIComponent(cid) + '/toggle', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ enabled: newEnabled }),
+                });
+                if (!r.ok) { const j = await r.json(); toast(j.error || 'failed', 'error'); return; }
+                toast('campaign ' + (newEnabled ? 'enabled' : 'disabled'), 'success');
+                refresh();
+            } catch (e) { toast(e.message, 'error'); }
+        });
+
+        // ─── Render: event log ───────────────────────────────────
+        function classifyLog(msg) {
+            if (/Failed|error/i.test(msg)) return 'error';
+            if (/warning/i.test(msg)) return 'warn';
+            if (/Claimed bonus/i.test(msg)) return 'claim';
+            if (/^\+\d+ points|observed gain \+\d+/i.test(msg)) return 'points';
+            return '';
+        }
+        function renderLogs() {
+            const list = $('#log-list');
+            clear(list);
+            if (!state.logs.length) {
+                list.appendChild(el('div', { class: 'log-entry' },
+                    el('span', { class: 'log-msg', style: 'color:var(--text-dim)', text: 'no events yet' })
+                ));
+                return;
+            }
+            for (const l of state.logs) {
+                list.appendChild(el('div', { class: 'log-entry' },
+                    el('span', { class: 'log-time', text: l.time }),
+                    el('span', { class: 'log-msg ' + classifyLog(l.message), text: l.message }),
+                ));
+            }
+        }
+
+        // ─── Render: stats footer ────────────────────────────────
+        function tickCounter(el, from, to, duration=600) {
+            const start = performance.now();
+            const currentGeneration = generation;
+            function step(now) {
+                if (currentGeneration !== generation) return;
+                const t = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - t, 3);
+                el.textContent = String(Math.round(from + (to - from) * eased));
+                if (t < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+        function renderStats() {
+            const s = state.stats;
+            const numericStats = {
+                's-points': s.total_points || 0,
+                's-claims': s.total_claims || 0,
+                's-drops':  s.active_drops || 0,
+            };
+            for (const [id, val] of Object.entries(numericStats)) {
+                const node = $('#' + id);
+                const prev = state.counters[id] || 0;
+                if (prev !== val) tickCounter(node, prev, val);
+                state.counters[id] = val;
+            }
+            $('#s-online').textContent = (platform==='kick' && s.channels_online==null ? '—' : (s.channels_online || 0)) + '/' + (s.channels_total || 0);
+            $('#s-watching').textContent = (s.channels_watching || 0) + ('/'+watchLimits[platform]);
+
+            $('#user-info').textContent = (s.user || '—') + ' · ' + (s.user_id || '—');
+            $('#version').textContent = s.version ? 'v' + s.version : 'v—';
+            $('#uptime').textContent = s.uptime || '--:--:--';
+            $('#last-sync').textContent = new Date().toLocaleTimeString('en-GB');
+
+            // update banner — built via DOM so URLs can't sneak HTML in
+            const banner = $('#update-banner');
+            clear(banner);
+            const hasAny = s.has_stable_update || s.has_beta_update;
+            if (hasAny) {
+                banner.appendChild(document.createTextNode('↑ Update available: '));
+                if (s.has_stable_update) {
+                    const a = el('a', { href: s.stable_url, target: '_blank', rel: 'noopener', text: 'v' + s.latest_stable + ' (stable)' });
+                    banner.appendChild(a);
+                }
+                if (s.has_beta_update) {
+                    if (s.has_stable_update) banner.appendChild(document.createTextNode(' · '));
+                    const a = el('a', { href: s.beta_url, target: '_blank', rel: 'noopener', text: 'v' + s.latest_beta + ' (beta)' });
+                    banner.appendChild(a);
+                }
+                banner.classList.add('show');
+            } else {
+                banner.classList.remove('show');
+            }
+        }
+
+        // ─── Render: wanted games ────────────────────────────────
+        let dragSrc = null;
+        function renderWantedGames() {
+            const ul = $('#games-list');
+            clear(ul);
+            if (state.wantedGames.length === 0) {
+                ul.appendChild(el('div', { class: 'games-empty', text: 'no games yet · type below to add' }));
+                return;
+            }
+            state.wantedGames.forEach((g, i) => {
+                const li = el('li', { class: 'games-item', draggable: 'true', data: { idx: String(i) } },
+                    el('span', { class: 'games-handle', text: '⋮⋮' }),
+                    el('span', { class: 'games-rank', text: String(i+1).padStart(2,'0') }),
+                    el('span', { class: 'games-name', text: g }),
+                    el('button', {
+                        class: 'btn btn-icon btn-danger',
+                        title: 'Remove',
+                        data: { removeGame: g },
+                        text: '×',
+                    }),
+                );
+                li.addEventListener('dragstart', (e) => {
+                    dragSrc = i;
+                    li.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+                li.addEventListener('dragend', () => {
+                    $$('.games-item').forEach(el => el.classList.remove('dragging', 'drag-over'));
+                });
+                li.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    $$('.games-item').forEach(el => el.classList.remove('drag-over'));
+                    li.classList.add('drag-over');
+                });
+                li.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    const dst = i;
+                    if (dragSrc == null || dragSrc === dst) return;
+                    const next = state.wantedGames.slice();
+                    const [moved] = next.splice(dragSrc, 1);
+                    next.splice(dst, 0, moved);
+                    saveWantedGames(next);
+                });
+                ul.appendChild(li);
+            });
+        }
+        $('#games-list').addEventListener('click', async (e) => {
+            const btn = e.target.closest('[data-remove-game]');
+            if (!btn) return;
+            const game = btn.dataset.removeGame;
+            const next = state.wantedGames.filter(g => g.toLowerCase() !== game.toLowerCase());
+            saveWantedGames(next);
+        });
+
+        async function saveWantedGames(games) {
+            try {
+                const r = await apiFetch('/api/wanted_games', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ games }),
+                });
+                if (!r.ok) { const j = await r.json(); toast(j.error || 'failed', 'error'); return; }
+                state.wantedGames = games;
+                renderWantedGames();
+                toast('wanted games updated', 'success');
+            } catch (e) { toast(e.message, 'error'); }
+        }
+
+        // ─── Wanted games autocomplete ───────────────────────────
+        let sugTimer = null;
+        $('#games-input').addEventListener('input', () => {
+            const q = $('#games-input').value.trim();
+            state.sugQuery = q;
+            state.sugCursor = -1;
+            if (sugTimer) clearTimeout(sugTimer);
+            if (q.length < 2) { hideSuggestions(); return; }
+            sugTimer = setTimeout(() => fetchSuggestions(q), 250);
+        });
+        $('#games-input').addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (state.suggestions.length === 0) return;
+                state.sugCursor = Math.min(state.suggestions.length - 1, state.sugCursor + 1);
+                renderSuggestions();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                state.sugCursor = Math.max(-1, state.sugCursor - 1);
+                renderSuggestions();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                addCurrentGame();
+            } else if (e.key === 'Escape') {
+                hideSuggestions();
+                $('#games-input').blur();
+            }
+        });
+        $('#games-add-btn').addEventListener('click', addCurrentGame);
+
+        async function fetchSuggestions(q) {
+            try {
+                const r = await apiFetch('/api/games/search?q=' + encodeURIComponent(q));
+                if (!r.ok) return;
+                const j = await r.json();
+                if (q !== state.sugQuery) return;
+                state.suggestions = j.games || [];
+                state.sugCursor = -1;
+                renderSuggestions();
+            } catch (e) { /* silent */ }
+        }
+        function renderSuggestions() {
+            const box = $('#games-suggestions');
+            clear(box);
+            if (state.suggestions.length === 0) {
+                box.appendChild(el('div', { class: 'sug-empty', text: 'no matches' }));
+                box.classList.add('show');
+                return;
+            }
+            state.suggestions.forEach((g, i) => {
+                const item = el('div', {
+                    class: 'sug-item' + (i === state.sugCursor ? ' active' : ''),
+                    data: { game: g },
+                    text: g,
+                });
+                item.addEventListener('click', () => {
+                    const next = state.wantedGames.slice();
+                    if (!next.some(x => x.toLowerCase() === g.toLowerCase())) {
+                        next.push(g);
+                        saveWantedGames(next);
+                    } else {
+                        toast('already in list', 'error', 1800);
+                    }
+                    $('#games-input').value = '';
+                    hideSuggestions();
+                });
+                box.appendChild(item);
+            });
+            box.classList.add('show');
+        }
+        function hideSuggestions() {
+            $('#games-suggestions').classList.remove('show');
+            state.suggestions = [];
+            state.sugCursor = -1;
+        }
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.games-add')) hideSuggestions();
+        });
+
+        function addCurrentGame() {
+            let game;
+            if (state.sugCursor >= 0 && state.sugCursor < state.suggestions.length) {
+                game = state.suggestions[state.sugCursor];
+            } else {
+                game = $('#games-input').value.trim();
+            }
+            if (!game) return;
+            const next = state.wantedGames.slice();
+            if (next.some(g => g.toLowerCase() === game.toLowerCase())) {
+                toast('already in list', 'error', 1800);
+                return;
+            }
+            next.push(game);
+            saveWantedGames(next);
+            $('#games-input').value = '';
+            hideSuggestions();
+        }
+
+        // ─── Settings toggles ─────────────────────────────────────
+        // Each toggle PUTs only its own key (the server patches), so toggles
+        // never clobber each other.
+        function bindSetting(toggleId, key) {
+            const el = $(toggleId);
+            const render = () => {
+                const on = !!state.settings[key];
+                el.classList.toggle('on', on);
+                el.setAttribute('aria-checked', on ? 'true' : 'false');
+            };
+            const toggle = async () => {
+                if (el.classList.contains('disabled-ui')) return;
+                el.classList.add('disabled-ui');
+                try {
+                    const r = await apiFetch('/api/settings', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ [key]: !state.settings[key] }),
+                    });
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    state.settings = await r.json();
+                    renderSettings();
+                } catch (e) {
+                    console.error('toggle ' + key + ' failed', e);
+                } finally {
+                    el.classList.remove('disabled-ui');
+                }
+            };
+            el.addEventListener('click', toggle);
+            el.addEventListener('keydown', e => {
+                if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
+            });
+            return render;
+        }
+        const settingRenderers = [
+            bindSetting('#setting-autoclaim-toggle', 'auto_claim'),
+            bindSetting('#setting-skipbadge-toggle', 'skip_badge_emote'),
+            bindSetting('#setting-badgelast-toggle', 'badge_emote_last'),
+            bindSetting('#setting-skipsub-toggle', 'skip_sub_rewards'),
+        ];
+        function renderSettings() { settingRenderers.forEach(r => r()); }
+
+        // ─── "Received" tab ───────────────────────────────────
+        // Filtering and grouping happen here in the browser: the list is
+        // small (a few lines per day), so the search field responds
+        // without a server round-trip.
+        let claimedFilter = '';
+
+        function renderClaimed() {
+            const box = $('#claimed-list');
+            if (!box) return;
+            const all = state.claimed || [];
+
+            const q = claimedFilter.trim().toLowerCase();
+            const rows = q
+                ? all.filter(e => (
+                      (e.game || '') + ' ' + (e.campaign || '') + ' ' + (e.reward || '')
+                  ).toLowerCase().includes(q))
+                : all;
+
+            $('#claimed-meta').textContent = q
+                ? rows.length + ' of ' + all.length + ' matches'
+                : all.length + ' drops received';
+
+            box.innerHTML = '';
+            if (rows.length === 0) {
+                box.appendChild(el('div', {
+                    class: 'claimed-empty',
+                    text: all.length === 0
+                        ? 'Nothing received yet — once a drop is claimed, it shows up here.'
+                        : 'No match for "' + claimedFilter + '".',
+                }));
+                return;
+            }
+
+            // Group by day; the list is already newest-first.
+            let currentDay = null;
+            let dayBox = null;
+            for (const e of rows) {
+                const d = new Date(e.at);
+                const dayKey = d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+                if (dayKey !== currentDay) {
+                    currentDay = dayKey;
+                    const sameDay = rows.filter(x => new Date(x.at).toDateString() === d.toDateString()).length;
+                    box.appendChild(el('div', { class: 'claimed-day' },
+                        document.createTextNode(dayKey),
+                        el('span', { class: 'count', text: sameDay + (sameDay === 1 ? ' Drop' : ' Drops') })
+                    ));
+                    dayBox = el('div');
+                    box.appendChild(dayBox);
+                }
+                // The game is the most important point of orientation — after
+                // two weeks a campaign name like "TD2 - Y8 Season 2" no
+                // longer tells anyone which game it was. Hence more
+                // prominent than the campaign.
+                const row = el('div', { class: 'claimed-row' },
+                    el('span', { class: 'time', text: d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) }),
+                    el('span', { class: 'reward', text: e.reward || '(unnamed)' }),
+                    el('span', { class: 'game-name', text: e.game || '—' }),
+                    el('span', { class: 'campaign-name', text: e.campaign || '' })
+                );
+                if (e.source === 'extern') {
+                    row.appendChild(el('span', { class: 'ext', text: 'claimed on Twitch' }));
+                } else if (e.source === 'backfill') {
+                    row.appendChild(el('span', { class: 'ext', text: 'from log' }));
+                }
+                dayBox.appendChild(row);
+            }
+        }
+
+        $('#claimed-input').addEventListener('input', (e) => {
+            claimedFilter = e.target.value;
+            renderClaimed();
+        });
+        $('#claimed-clear').addEventListener('click', () => {
+            claimedFilter = '';
+            $('#claimed-input').value = '';
+            renderClaimed();
+            $('#claimed-input').focus();
+        });
+
+
+        let profileMode = false;
+        let selectedProfile = '';
+        let platform = 'twitch';
+        let appVersion = '';
+        let watchLimits={twitch:2,kick:1};
+        let layoutPlatform = '';
+        const platformBase = () => '/api/platforms/' + platform;
+        let profiles = [];
+        let loginURL = '';
+        let loginTarget = '';
+        let generation = 0;
+        let refreshSerial = 0;
+        let profileListSerial = 0;
+        let overviewSerial = 0;
+        let overviewLoaded = false;
+        let overviewSelection = '';
+        let accountRequests = new AbortController();
+
+        function invalidateAccount() {
+            rewardDirty=false;
+            $('#reward-policy fieldset').disabled=true;
+            generation++;
+            refreshSerial++;
+            accountRequests.abort();
+            accountRequests = new AbortController();
+            state.channels = []; state.drops = []; state.logs = []; state.claimed = []; state.stats = {};
+            state.counters = { 's-points': 0, 's-claims': 0, 's-drops': 0 };
+            for (const id of Object.keys(state.counters)) $('#' + id).textContent = '0';
+            hideSuggestions();
+            renderChannels(); renderActiveDrop(); renderDrops(); renderLogs(); renderClaimed();
+            renderStats();
+        }
+
+        async function apiFetch(path, options = {}) {
+            if (!profileMode) return fetch(path, options);
+            const currentGeneration = generation;
+            const method = options.method || 'GET';
+            const shared = path.startsWith('/api/settings') || path.startsWith('/api/wanted_games') ||
+                (method !== 'GET' && (path.startsWith('/api/channels') || path.startsWith('/api/drops/')));
+            if (platform === 'kick' && method !== 'GET' && path.startsWith('/api/channels')) {
+                const settingsResponse=await fetch('/api/platforms/kick/shared/settings',{signal:accountRequests.signal});
+                if (!settingsResponse.ok) throw new Error('Could not load Kick settings');
+                const settings=await settingsResponse.json();if (currentGeneration!==generation) throw new DOMException('Account changed','AbortError');
+                const channels=method==='POST' ? [...settings.channels,JSON.parse(options.body).login] : settings.channels.filter(login=>login!==decodeURIComponent(path.split('/').pop()));
+                const result=await fetch('/api/platforms/kick/shared/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({...settings,channels})});
+                if (!result.ok){const error=await result.json();throw new Error(error.error || 'Could not save Kick targets');}return result;
+            }
+            const routed = platformBase() + (shared ? '/shared/' + path.slice(5) :
+                '/profiles/' + encodeURIComponent(selectedProfile) + '/' + path.slice(5));
+            const response = await fetch(routed, { ...options, ...(method === 'GET' ? {signal: accountRequests.signal} : {}) });
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || 'HTTP ' + response.status);
+            }
+            const readJSON = response.json.bind(response);
+            response.json = async () => {
+                const data = await readJSON();
+                if (currentGeneration !== generation) throw new DOMException('Account changed', 'AbortError');
+                if (data.sync_errors && Object.keys(data.sync_errors).length) toast('Saved; some accounts could not apply the change. Check account status.', 'error');
+                return data;
+            };
+            return response;
+        }
+
+        function highlightOverview() {
+            let selectedRow;
+            for (const row of $$('#overview-body tr[data-profile]')) {
+                const selected = row.dataset.profile === selectedProfile && row.dataset.platform === platform;
+                row.classList.toggle('selected', selected);
+                if (selected) selectedRow=row;
+                const button = row.querySelector('button');
+                if (button) {
+                    button.setAttribute('aria-current', String(selected));
+                    button.disabled = false;
+                }
+            }
+            const key=platform+':'+selectedProfile;
+            if (selectedRow && overviewSelection!==key) {
+                overviewSelection=key;
+                const scroller=$('.overview-scroll'), rectangle=scroller.getBoundingClientRect(), row=selectedRow.getBoundingClientRect(), header=scroller.querySelector('thead').getBoundingClientRect().height;
+                if (row.top<rectangle.top+header) scroller.scrollTop+=row.top-rectangle.top-header;
+                else if (row.bottom>rectangle.bottom) scroller.scrollTop+=row.bottom-rectangle.bottom;
+            }
+        }
+        function renderOverview(data) {
+            if (!Array.isArray(data.profiles)) throw new Error('Invalid overview snapshot');
+            const focusedRow = document.activeElement?.closest('#overview-body tr[data-profile]');
+            const focusedProfile = focusedRow?.dataset.profile, focusedPlatform = focusedRow?.dataset.platform;
+            const count = data.updating_profiles ? data.active_streams + ' known active streams · ' + data.updating_profiles + ' updating' : data.active_streams + ' active streams';
+            $('#overview-summary').textContent = data.running_profiles + '/' + data.total_profiles + ' profiles running · ' + count;
+            const body = $('#overview-body');
+            const scrollPosition=$('.overview-scroll').scrollTop;
+            clear(body);
+            $('#accounts-summary').textContent=$('#overview-summary').textContent;
+            for (const profile of data.profiles) {
+                const button=el('button',{class:'overview-select',type:'button',text:(profile.platform || 'twitch')+' / '+profile.login,onClick:async()=>{await changePlatform(profile.platform || 'twitch');selectProfile(profile.id);}});
+                const stateText=profile.status.replaceAll('_',' ')+(profile.updating?' · Updating':'')+(profile.last_known?' · Last known':'');
+                const streams=el('span',{class:'overview-streams'});
+                for (const stream of profile.streams || []){const mode={points:'Points',drops:'Drops',both:'Points + Drops'}[stream.mode] || stream.mode;streams.appendChild(el('span',{class:'overview-stream',text:stream.login+' · '+mode}));}
+                const heading=el('th',{colspan:'5',scope:'rowgroup'},button,el('span',{class:'overview-state',text:stateText}),streams);
+                if (profile.error) heading.appendChild(el('small',{class:'overview-error',text:profile.error}));
+                body.appendChild(el('tr',{class:'overview-account',data:{profile:profile.id,platform:profile.platform || 'twitch'}},heading));
+                const channels=profile.channels || (profile.streams || []).map(stream=>({login:stream.login}));
+                if (!channels.length) body.appendChild(el('tr',null,el('td',{colspan:'5',text:profile.updating?'Updating…':'No channel data'})));
+                for (const channel of channels) {
+                    const stream=(profile.streams || []).find(stream=>stream.login===channel.login);
+                    const row=el('tr',{data:{account:profile.id,platform:profile.platform || 'twitch',channel:channel.login}},
+                        el('td',{text:channel.login}),el('td',{text:stream ? ({points:'Points',drops:'Drops',both:'Points + Drops'}[stream.mode] || stream.mode) : '—'}),
+                        el('td',{class:'r overview-gain',text:channel.gain==null?'—':String(channel.gain)}),
+                        el('td',{class:'r overview-balance',text:channel.balance==null?'—':String(channel.balance)}),
+                        el('td',null,el('span',{class:'log-time',text:channel.verified_at ? new Date(channel.verified_at).toLocaleTimeString('en-GB') : '—'}),channel.last_known ? el('small',{class:'overview-error',text:'Last known'}) : null));
+                    body.appendChild(row);
+                }
+            }
+            if (!data.profiles.length) body.appendChild(el('tr', null, el('td', {colspan:'5', text:'No users yet. Add a user to begin.'})));
+            $('.overview-scroll').scrollTop=scrollPosition;
+            highlightOverview();
+            if (focusedProfile) {
+                const row = $$('#overview-body tr[data-profile]').find(row => row.dataset.profile === focusedProfile && row.dataset.platform === focusedPlatform);
+                row?.querySelector('button')?.focus({preventScroll:true});
+            }
+        }
+        async function loadOverview() {
+            const serial = ++overviewSerial;
+            try {
+                const response = await fetch('/api/profiles/overview', {cache:'no-store'});
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                const data = await response.json();
+                if (serial !== overviewSerial) return;
+                renderOverview(data);
+                overviewLoaded = true;
+                $('#overview-status').textContent = 'Updated ' + new Date().toLocaleTimeString('en-GB');
+            } catch (error) {
+                if (serial === overviewSerial) $('#overview-status').textContent = overviewLoaded ? 'Overview refresh failed; last snapshot retained.' : 'Overview unavailable; retrying automatically.';
+            }
+        }
+        function renderProfiles() {
+            const select = $('#profile-select');
+            clear(select);
+            if (!profiles.length) select.appendChild(el('option', {value:'', text:'No accounts yet'}));
+            for (const p of profiles) select.appendChild(el('option', {value:p.id, text:p.login + ' · ' + p.status.replaceAll('_', ' ')}));
+            select.value = selectedProfile;
+            const p = profiles.find(p => p.id === selectedProfile);
+            $('#profile-scope').textContent=platform==='kick' ? 'Targets apply to all Kick accounts · one active stream per account' : 'Channels, priorities and games apply to all Twitch accounts · Boost policy is per account';
+            $('#profile-status').textContent = p ? p.login + ': ' + p.status.replaceAll('_', ' ') + (p.error ? ' — ' + p.error : '') : 'Add a ' + platform + ' account to begin.';
+            $('#profile-start').disabled = !p || p.status === 'running' || p.status === 'starting';
+            $('#profile-stop').disabled = !p || ['stopped','error'].includes(p.status);
+            $('#profile-reconnect').disabled = !p || p.status === 'starting';
+            $('#profile-remove').disabled = !p || p.status === 'starting';
+            highlightOverview();
+        }
+
+        async function loadProfiles() {
+            const serial = ++profileListSerial;
+            const response = await fetch(platformBase() + '/profiles', {cache:'no-store'});
+            if (!response.ok) throw new Error('Could not load Twitch accounts');
+            const data = await response.json();
+            if (serial !== profileListSerial) return;
+            profiles = data.profiles;
+            loginURL = data.login_url;
+            if (!profiles.some(p => p.id === selectedProfile)) {
+                selectedProfile = profiles[0]?.id || '';
+                invalidateAccount();
+            }
+            renderProfiles();
+        }
+
+        function selectProfile(id) {
+            setTab('channels');
+            if (id === selectedProfile || !profiles.some(profile => profile.id === id)) return;
+            selectedProfile = id;
+            invalidateAccount();
+            renderProfiles();
+            refresh();
+        }
+        async function changePlatform(next) {
+            if (next === platform) return;
+            platform = next; $('#platform-select').value = next; selectedProfile = ''; profiles = []; profileListSerial++; invalidateAccount();
+            configurePlatform();
+            await refresh();
+        }
+        $('#platform-select').addEventListener('change', () => changePlatform($('#platform-select').value));
+        $('#profile-select').addEventListener('change' , () => selectProfile($('#profile-select').value));
+        function openProfileLogin(target) {
+            loginTarget = target;
+            $('#profile-login-title').textContent = target ? 'Reconnect ' + (profiles.find(p => p.id === target)?.login || target) : 'Add ' + platform + ' user';
+            $('#profile-login-link').href = platform === 'kick' ? 'https://kick.com' : loginURL;
+            $('#profile-login-link').textContent = platform === 'kick' ? 'Open Kick' : 'Open Twitch login';
+            $('#profile-login-form > p').textContent = platform === 'kick' ? 'Sign in to Kick in the intended browser profile. In browser developer tools, Application/Storage → Cookies → kick.com, copy only the session_token value. Stop any other farmer for this Kick account before saving.' : 'Open Twitch login using the intended browser profile.';
+            $('label[for="profile-credential"]').textContent = platform === 'kick' ? 'Paste session_token (hidden)' : 'Paste the full returned Twitch URL (or token)';
+            $('#profile-credential').value = '';
+            $('#profile-login-error').textContent = '';
+            $('#profile-login').showModal();
+            $('#profile-credential').focus();
+        }
+        $('#profile-add').addEventListener('click', () => openProfileLogin(''));
+        $('#profile-reconnect').addEventListener('click', () => openProfileLogin(selectedProfile));
+        $('#profile-login-cancel').addEventListener('click', () => $('#profile-login').close());
+        $('#profile-login').addEventListener('close', () => { $('#profile-credential').value = ''; });
+        $('#profile-login').addEventListener('keydown', event => {
+            if (event.key !== 'Tab') return;
+            const focusable = Array.from($('#profile-login').querySelectorAll('a[href], input, button:not([disabled])'));
+            const first = focusable[0], last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        });
+        $('#profile-login-form').addEventListener('submit', async event => {
+            event.preventDefault();
+            const target = loginTarget;
+            const loginPlatform = platform;
+            const credential = $('#profile-credential').value.trim();
+            $('#profile-credential').value = '';
+            $('#profile-login-save').disabled = true;
+            $('#profile-login-cancel').disabled = true;
+            try {
+                const response = await fetch(target ? platformBase() + '/profiles/' + encodeURIComponent(target) + '/reconnect' : platformBase() + '/profiles', {
+                    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({credential})
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Account login failed');
+                if (loginPlatform !== platform) return;
+                selectedProfile = target || data.id;
+                invalidateAccount();
+                $('#profile-login').close();
+                await refresh();
+            } catch (error) { $('#profile-login-error').textContent = error.message; }
+            finally { $('#profile-login-save').disabled = false; $('#profile-login-cancel').disabled = false; }
+        });
+        async function profileAction(action) {
+            const id = selectedProfile;
+            if (!id) return;
+            if (action === 'remove' && !confirm('Remove this account and its saved login? Redemption history is retained to prevent duplicate spending. Other accounts remain.')) return;
+            const button = $('#profile-' + action);
+            button.disabled = true;
+            try {
+                const response = await fetch(platformBase() + '/profiles/' + encodeURIComponent(id) + (action === 'remove' ? '' : '/' + action), {
+                    method: action === 'remove' ? 'DELETE' : 'POST', headers:{'Content-Type':'application/json'}, ...(action === 'remove' ? {} : {body:'{}'})
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Account action failed');
+                if (id === selectedProfile) invalidateAccount();
+            } catch (error) { toast(error.message, 'error'); }
+            finally { await refresh(); }
+        }
+        for (const action of ['start','stop','remove']) $('#profile-' + action).addEventListener('click', () => profileAction(action));
+
+        // ─── Refresh loop ────────────────────────────────────────
+        async function refresh() {
+            const serial = ++refreshSerial;
+            let currentGeneration = generation;
+            try {
+                if (profileMode) {
+                    void loadOverview();
+                    await loadProfiles();
+                    if (state.tab==='rewards') void loadRewards();
+                    currentGeneration = generation;
+                    const profile = profiles.find(p => p.id === selectedProfile);
+                    const kick = platform === 'kick';
+                    configurePlatform();
+                    if (kick) {
+                        const response = await fetch('/api/platforms/kick/shared/settings',{signal:accountRequests.signal});
+                        if (!response.ok) throw new Error('Could not load Kick targets');
+                        const settings=await response.json();
+                        if (currentGeneration !== generation || serial < lastRenderedRefresh) return;
+                        lastRenderedRefresh=serial;
+                        state.channels=settings.channels.map(login=>{
+                            const snapshot=(profile?.channels || []).find(channel=>channel.login===login) || {};
+                            const balance=profile?.balances?.[login];
+                            return {...snapshot,login,display_name:login,is_watching:(profile?.active_channels || [profile?.channel]).includes(login) && profile?.status==='running',balance:snapshot.balance ?? balance?.points ?? null,verified_at:snapshot.verified_at ?? balance?.verifiedAt ?? null};
+                        });
+                        const entries=profile?.log_entries || (profile?.logs || []).map(line=>{const split=line.indexOf(' ');return {time:line.slice(0,split),message:line.slice(split+1)}});
+                        state.logs=[...entries].reverse().map(entry=>({...entry,time:new Date(entry.time).toLocaleTimeString('en-GB')}));
+                        state.stats={user:profile?.login || 'No account',user_id:profile?.id,version:appVersion,total_points:profile?.observed_gain || 0,channels_total:state.channels.length,channels_online:state.channels.some(channel=>channel.is_online!=null) ? state.channels.filter(channel=>channel.is_online===true).length : null,channels_watching:state.channels.filter(channel=>channel.is_watching).length};
+                        state.drops=[];
+                        renderStats();renderChannels();renderLogs();renderActiveDrop();return;
+                    }
+                    if (!profile || profile.status !== 'running') {
+                        const [wanted, settings, channelResponse] = await Promise.all([
+                            apiFetch('/api/wanted_games').then(r => r.json()),
+                            apiFetch('/api/settings').then(r => r.json()),
+                            fetch(platformBase() + '/shared/channels').then(r => r.json())
+                        ]);
+                        if (currentGeneration !== generation || serial < lastRenderedRefresh) return;
+                        lastRenderedRefresh = serial;
+                        state.stats = {user:profile?.login || 'No account', user_id:profile?.id || '', version:'', uptime:'—'};
+                        state.channels = channelResponse.map(c => ({...c, display_name:c.login, channel_id:c.id, paused:true}));
+                        state.drops = []; state.logs = []; state.claimed = [];
+                        state.wantedGames = wanted.games || []; state.settings = settings;
+                        renderStats(); renderChannels(); renderActiveDrop(); renderDrops(); renderLogs();
+                        renderWantedGames(); renderSettings(); renderClaimed();
+                        return;
+                    }
+                }
+                const [stats, channels, drops, logs, wanted, settings, claimed] = await Promise.all([
+                    apiFetch('/api/stats').then(r => r.json()),
+                    apiFetch('/api/channels').then(r => r.json()),
+                    apiFetch('/api/drops').then(r => r.json()),
+                    apiFetch('/api/logs').then(r => r.json()),
+                    apiFetch('/api/wanted_games').then(r => r.json()),
+                    apiFetch('/api/settings').then(r => r.json()),
+                    apiFetch('/api/claimed').then(r => r.json()),
+                ]);
+                if (currentGeneration !== generation || serial < lastRenderedRefresh) return;
+                lastRenderedRefresh = serial;
+                state.stats = stats;
+                state.channels = channels;
+                state.drops = drops;
+                state.logs = logs;
+                state.wantedGames = wanted.games || [];
+                state.settings = settings;
+                state.claimed = claimed;
+
+                renderStats();
+                renderChannels();
+                renderActiveDrop();
+                renderDrops();
+                renderLogs();
+                renderWantedGames();
+                renderSettings();
+                renderClaimed();
+            } catch (e) {
+                if (e.name !== 'AbortError' && currentGeneration === generation && serial >= lastRenderedRefresh) {
+                    console.error('refresh failed', e);
+                    if (profileMode) $('#profile-status').textContent = 'Refresh failed: ' + e.message;
+                }
+            }
+        }
+
+        let rewardDirty=false, rewardSerial=0, resourceSerial=0;
+        const rewardBase=()=>platformBase()+'/profiles/'+encodeURIComponent(selectedProfile)+'/rewards';
+        async function loadResources(){
+            const serial=++resourceSerial;
+            try{const response=await fetch('/api/resources',{cache:'no-store'});if(!response.ok)throw new Error();const data=await response.json();if(serial!==resourceSerial)return;
+                $('#resource-usage').textContent='CPU '+(data.cpu_percent==null?'—':data.cpu_percent.toFixed(1)+'%')+' · RAM '+(data.rss_bytes==null?'—':(data.rss_bytes/1048576).toFixed(1)+' MiB')+(data.partial?' · partial':'');
+            }catch{if(serial===resourceSerial)$('#resource-usage').textContent='CPU — · RAM — · unavailable';}
+        }
+        function renderRewards(data){
+            const policy=data.policy;$('#reward-policy fieldset').disabled=false;
+            if(!rewardDirty){$('#reward-enabled').checked=policy.enabled;$('#reward-type').value=policy.preferred_type;$('#reward-max').value=policy.max_cost??'';$('#reward-day').value=policy.daily_limit??'';$('#reward-reserve').value=policy.reserve??'';}
+            $('#reward-status').textContent=data.message || (policy.enabled?'Automation enabled; checks run once per minute.':'Automatic redemption disabled.');
+            $('#reward-spent').textContent='Spent or reserved today: '+data.spent_today+' points across this account’s configured channels. Keep limits explicit; uncertain deliveries remain reserved.';
+            const checks=new Map((data.checks || []).map(check=>[check.channel,check]));
+            const checkList=$('#reward-checks');clear(checkList);
+            const stamp=at=>at?new Date(at).toLocaleString():'Not checked';
+            for(const check of checks.values())checkList.appendChild(el('div',{class:'reward-check '+check.state},el('strong',{text:check.channel+' · '+check.state}),el('span',{text:check.error?' · '+check.error:''}),el('small',{text:'Last attempt: '+stamp(check.attempted_at)})));
+            const catalogue=$('#reward-catalogue');clear(catalogue);
+            for(const quote of data.catalogues || []){
+                const check=checks.get(quote.channel),stale=check?.state!=='ok'||Date.now()-quote.verified_at>90000;
+                const channel=()=>el('td',null,el('span',{text:quote.channel}),el('small',{class:'overview-error',text:'Verified '+stamp(quote.verified_at)+(stale?' · stale':'')}));
+                for(const reward of quote.rewards || [])catalogue.appendChild(el('tr',null,channel(),el('td',{text:reward.title}),el('td',{class:'r',text:String(reward.cost)}),el('td',{text:reward.minutes+' min'}),el('td',{text:stale?'Unverified (cached)':reward.available?'Available':reward.reason || 'Unavailable'})));
+                if(!quote.rewards?.length)catalogue.appendChild(el('tr',null,channel(),el('td',{colspan:'4',text:'No matching PokeIdle boosts.'})));
+            }
+            if(!catalogue.children.length)catalogue.appendChild(el('tr',null,el('td',{colspan:'5',text:'No verified catalogue yet. Check availability without spending.'})));
+            const history=$('#reward-history');clear(history);
+            for(const op of data.history || []){
+                const resolution=el('td',null,el('span',{class:'log-time',text:op.id}));
+                if(op.state==='uncertain')for(const outcome of ['accepted','not_sent'])resolution.appendChild(el('button',{class:'btn',type:'button',text:outcome==='accepted'?'Verified redeemed':'Verified not sent',onClick:()=>resolveReward(op.id,outcome)}));
+                history.appendChild(el('tr',null,el('td',{text:new Date(op.at).toLocaleString()}),el('td',{text:op.channel}),el('td',{text:op.type+' · '+op.cost}),el('td',null,el('span',{text:op.state}),el('small',{class:'overview-error',text:op.reason})),resolution));
+            }
+            if(!history.children.length)history.appendChild(el('tr',null,el('td',{colspan:'5',text:'No redemptions yet.'})));
+        }
+        async function loadRewards(){
+            const serial=++rewardSerial,owner=generation;
+            if(!profileMode||!selectedProfile){$('#reward-status').textContent='Add an account to configure rewards.';return;}
+            try{const response=await fetch(rewardBase(),{cache:'no-store',signal:accountRequests.signal});const data=await response.json();if(owner!==generation||serial!==rewardSerial)return;if(!response.ok)throw new Error(data.error || 'Rewards unavailable');renderRewards(data);}
+            catch(error){if(owner===generation&&serial===rewardSerial&&error.name!=='AbortError'){$('#reward-status').textContent=error.message;$('#reward-policy fieldset').disabled=true;}}
+        }
+        $('#reward-policy').addEventListener('input',()=>{rewardDirty=true;});
+        $('#reward-policy').addEventListener('submit',async event=>{
+            event.preventDefault();const owner=generation;const numeric=id=>$(id).value===''?null:Number($(id).value);
+            const policy={enabled:$('#reward-enabled').checked,preferred_type:$('#reward-type').value,max_cost:numeric('#reward-max'),daily_limit:numeric('#reward-day'),reserve:numeric('#reward-reserve')};
+            try{const response=await fetch(rewardBase()+'/policy',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(policy)});const data=await response.json();if(owner!==generation)return;if(!response.ok)throw new Error(data.error);rewardDirty=false;renderRewards(data);toast('Reward policy saved');}catch(error){if(owner===generation)$('#reward-status').textContent=error.message;}
+        });
+        $('#reward-refresh').addEventListener('click',async()=>{const owner=generation;$('#reward-refresh').disabled=true;try{const response=await fetch(rewardBase()+'/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const data=await response.json();if(owner!==generation)return;if(!response.ok)throw new Error(data.error);renderRewards(data);}catch(error){if(owner===generation)$('#reward-status').textContent=error.message;}finally{$('#reward-refresh').disabled=false;}});
+        async function resolveReward(id,outcome){
+            if(!confirm('Confirm you checked this operation on the platform. Incorrect reconciliation can cause duplicate spending. Mark '+outcome+'?'))return;
+            const owner=generation;try{const response=await fetch(rewardBase()+'/operations/'+encodeURIComponent(id)+'/resolve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({outcome})});const data=await response.json();if(owner!==generation)return;if(!response.ok)throw new Error(data.error);renderRewards(data);}catch(error){if(owner===generation)$('#reward-status').textContent=error.message;}
+        }
+        let lastRenderedRefresh = 0;
+        requestAnimationFrame(updateTabIndicator);
+        async function initialize() {
+            try {
+                const response = await fetch('/api/mode');
+                const mode = await response.json();
+                profileMode = !!mode.profiles;
+                appVersion = mode.version || "";
+                watchLimits=mode.watch_limits || watchLimits;
+                $('#profile-bar').hidden = !profileMode;
+                $('#profile-overview').hidden = !profileMode;
+                $('.tab[data-tab="overview"]').hidden=!profileMode;
+                $('#accounts-summary').hidden=!profileMode;
+                setTab(profileMode?'overview':'channels');
+                await refresh();
+                setInterval(refresh, 5000);
+                void loadResources();setInterval(loadResources,2000);
+            } catch (error) {
+                toast('Dashboard connection failed. Reload to retry.', 'error', 10000);
+            }
+        }
+        initialize();
+    })();
+    </script>
+</body>
+</html>

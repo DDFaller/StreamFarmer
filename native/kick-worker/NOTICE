@@ -1,0 +1,6 @@
+Native Kick component for streampoint.farmer.
+Derived from the desk-kick worker in /home/falluba/pokeidle, whose api.rs and
+watcher.rs derive from jakeayy/kick-level-farm 0.2.1, commit
+89c1027f99df9cd6fcb96270990dd4ec4dd55e7b. GPL-3.0-only; see LICENSE.
+Complete corresponding source, Cargo.toml, and Cargo.lock accompany the helper.
+The Go application retains its original MIT attribution in ../../LICENSE.
